@@ -892,19 +892,24 @@ body.printing-form #printFormArea{display:block;}
         <summary>📝 ตั้งค่าหนังสือขออนุมัติลาเวร/แทนเวร (Standby)</summary>
         <div class="opt-body">
           <div class="row-flex">
-            <div class="field grow"><label>จาก</label><input type="text" id="mfFrom"></div>
+            <div class="field grow"><label>จาก (ค่าเริ่มต้น ถ้าผู้ออกหนังสือไม่มีตำแหน่ง/แผนกในระบบ — ปกติระบบจะใส่ตำแหน่ง+แผนกของผู้ออกหนังสือให้อัตโนมัติ)</label><input type="text" id="mfFrom"></div>
             <div class="field grow"><label>ถึง</label><input type="text" id="mfTo"></div>
           </div>
           <div class="field"><label>เรียน (ในเนื้อหนังสือ)</label><input type="text" id="mfAddressee"></div>
-          <div class="field"><label>เรื่อง (ใช้ {names} แทนชื่อผู้ลาเวร และ {monthFull} แทนชื่อเดือนเต็ม)</label><input type="text" id="mfSubjectTemplate"></div>
+          <div class="field"><label>เรื่อง (ใช้ {names} แทนชื่อผู้ออกหนังสือ และ {monthFull} แทนชื่อเดือนเต็ม)</label><input type="text" id="mfSubjectTemplate"></div>
           <div class="field"><label>เนื้อหา (ใช้ {monthShort} แทนเดือนย่อ และ {reasonList} แทนรายการเหตุผล/วันลาที่ระบบสร้างให้อัตโนมัติ)</label><textarea id="mfBodyTemplate" rows="3" style="width:100%;font-family:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;"></textarea></div>
           <div class="field"><label>คำลงท้าย</label><input type="text" id="mfClosingText"></div>
           <div class="field"><label>เรียน (ก่อนคำว่า "อนุมัติ" ท้ายฟอร์ม)</label><input type="text" id="mfApproveAddressee"></div>
           <div class="row-flex">
-            <div class="field grow"><label>ชื่อแผนก (ท้ายฟอร์ม)</label><input type="text" id="mfFooterDept"></div>
-            <div class="field grow"><label>เบอร์โทร (ท้ายฟอร์ม)</label><input type="text" id="mfFooterPhone"></div>
+            <div class="field grow"><label>ชื่อแผนก (ค่าเริ่มต้น ท้ายฟอร์ม)</label><input type="text" id="mfFooterDept"></div>
+            <div class="field grow"><label>เบอร์โทร (ค่าเริ่มต้น ท้ายฟอร์ม)</label><input type="text" id="mfFooterPhone"></div>
           </div>
-          <p class="auth-sub">ชื่อ-ตำแหน่งผู้อนุมัติ (มุมขวาล่าง) ใช้ร่วมกับแบบฟอร์มอื่น ตั้งได้ที่ "ตั้งค่าแบบฟอร์มพิมพ์ (จาก/ถึง/ผู้ลงนาม)" ในหน้าจัดตารางเวร · ตำแหน่งที่โชว์ใต้ชื่อแต่ละคนในหนังสือ มาจากช่อง "ตำแหน่ง" ของพนักงานแต่ละคนในหน้าจัดการพนักงาน</p>
+          <div class="field">
+            <label>แผนก/เบอร์โทร ตามตำแหน่งย่อ (ให้ระบบรู้ว่าตำแหน่งย่อ/แผนกของแต่ละคนนี้ ใช้ชื่อแผนกเต็ม-เบอร์โทรอะไร ท้ายฟอร์มจะดึงไปใส่ให้ตรงกับผู้ออกหนังสือแต่ละคนอัตโนมัติ)</label>
+            <div id="deptPhoneList"></div>
+            <button class="btn btn-ghost btn-small" id="addDeptPhoneRowBtn" type="button" style="width:auto;margin-top:6px;">+ เพิ่มแผนก</button>
+          </div>
+          <p class="auth-sub">ชื่อ-ตำแหน่งผู้อนุมัติ (มุมขวาล่าง) ใช้ร่วมกับแบบฟอร์มอื่น ตั้งได้ที่ "ตั้งค่าแบบฟอร์มพิมพ์ (จาก/ถึง/ผู้ลงนาม)" ในหน้าจัดตารางเวร · ตำแหน่ง/แผนกที่โชว์ใต้ชื่อแต่ละคนในหนังสือ และใช้คำนวณ "จาก"/เบอร์โทรท้ายฟอร์ม มาจากช่อง "ตำแหน่ง"/"แผนก" ของพนักงานแต่ละคนในหน้าจัดการพนักงาน</p>
           <button class="btn btn-primary btn-small" id="saveMemoSettingsBtn" style="width:auto;">บันทึกการตั้งค่าหนังสือ</button>
         </div>
       </details>
@@ -1132,14 +1137,70 @@ async function getMemoSettings() {
   return { ...DEFAULT_MEMO_SETTINGS, ...own, managerName: common.managerName, managerTitle: common.managerTitle };
 }
 const MF_FIELDS = { from: "mfFrom", to: "mfTo", addressee: "mfAddressee", subjectTemplate: "mfSubjectTemplate", bodyTemplate: "mfBodyTemplate", closingText: "mfClosingText", approveAddressee: "mfApproveAddressee", footerDept: "mfFooterDept", footerPhone: "mfFooterPhone" };
+// ---- รายชื่อแผนก/เบอร์โทร ตามตำแหน่งย่อ — ให้เบอร์โทรท้ายฟอร์มตรงกับแผนกจริงของผู้ออกหนังสือแต่ละคน ----
+let deptPhoneRows = [];
+function renderDeptPhoneRows() {
+  const box = document.getElementById("deptPhoneList");
+  if (!box) return;
+  box.innerHTML = deptPhoneRows.map((row, i) => `
+    <div class="row-flex" style="margin-bottom:6px;align-items:center;gap:6px;">
+      <input type="text" class="dept-abbr-input" data-idx="${i}" placeholder="ตำแหน่งย่อ เช่น ผปบ.กฟส.เบตง" value="${escapeHtml(row.abbr || "")}" style="flex:1;padding:5px 7px;border:1px solid var(--line);border-radius:4px;font-family:inherit;">
+      <input type="text" class="dept-fullname-input" data-idx="${i}" placeholder="ชื่อแผนกเต็ม เช่น แผนกปฏิบัติการและบำรุงรักษาระบบไฟฟ้า" value="${escapeHtml(row.fullName || "")}" style="flex:1.4;padding:5px 7px;border:1px solid var(--line);border-radius:4px;font-family:inherit;">
+      <input type="text" class="dept-phone-input" data-idx="${i}" placeholder="เบอร์โทร เช่น โทร. 14755" value="${escapeHtml(row.phone || "")}" style="flex:1;padding:5px 7px;border:1px solid var(--line);border-radius:4px;font-family:inherit;">
+      <button class="mini-btn mini-danger" type="button" data-idx="${i}" data-act="rm-dept-phone">ลบ</button>
+    </div>`).join("") || `<div class="auth-sub">ยังไม่มีรายการ — กด "+ เพิ่มแผนก" เพื่อเพิ่ม</div>`;
+  box.querySelectorAll('[data-act="rm-dept-phone"]').forEach((btn) => {
+    btn.onclick = () => { syncDeptPhoneRowsFromDom(); deptPhoneRows.splice(Number(btn.dataset.idx), 1); renderDeptPhoneRows(); };
+  });
+}
+// อ่านค่าที่พิมพ์ไว้ใน DOM กลับเข้า array ก่อนที่จะ push/splice+re-render ทุกครั้ง ไม่งั้นแถวที่พิมพ์ไว้ก่อนหน้าจะถูกเรนเดอร์ทับด้วยค่าเก่าใน array ที่ยังไม่ได้ซิงค์
+function syncDeptPhoneRowsFromDom() {
+  const box = document.getElementById("deptPhoneList");
+  if (!box) return;
+  box.querySelectorAll(".dept-abbr-input").forEach((inp) => {
+    const idx = Number(inp.dataset.idx);
+    if (!deptPhoneRows[idx]) return;
+    deptPhoneRows[idx].abbr = inp.value;
+    const fn = box.querySelector(`.dept-fullname-input[data-idx="${idx}"]`);
+    const ph = box.querySelector(`.dept-phone-input[data-idx="${idx}"]`);
+    if (fn) deptPhoneRows[idx].fullName = fn.value;
+    if (ph) deptPhoneRows[idx].phone = ph.value;
+  });
+}
+document.getElementById("addDeptPhoneRowBtn").onclick = () => {
+  syncDeptPhoneRowsFromDom();
+  deptPhoneRows.push({ abbr: "", fullName: "", phone: "" });
+  renderDeptPhoneRows();
+};
+function collectDeptPhoneRows() {
+  const box = document.getElementById("deptPhoneList");
+  return [...box.querySelectorAll(".dept-abbr-input")].map((inp, i) => ({
+    abbr: inp.value.trim(),
+    fullName: (box.querySelector(`.dept-fullname-input[data-idx="${i}"]`) || {}).value?.trim() || "",
+    phone: (box.querySelector(`.dept-phone-input[data-idx="${i}"]`) || {}).value?.trim() || "",
+  })).filter((r) => r.abbr);
+}
+async function getDeptPhoneDirectory() {
+  try { const snap = await getDoc(doc(db, "settings", "deptPhoneDirectory")); if (snap.exists()) return snap.data().entries || []; } catch (e) {}
+  return [];
+}
+function findDeptPhoneEntry(directory, abbr) {
+  const a = (abbr || "").trim();
+  if (!a) return null;
+  return directory.find((e) => (e.abbr || "").trim() === a) || null;
+}
 async function populateMemoSettingsForm() {
   const s = await getMemoSettings();
   Object.entries(MF_FIELDS).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.value = s[k]; });
+  deptPhoneRows = await getDeptPhoneDirectory();
+  renderDeptPhoneRows();
 }
 document.getElementById("saveMemoSettingsBtn").onclick = async () => {
   const values = {};
   Object.entries(MF_FIELDS).forEach(([k, id]) => { values[k] = document.getElementById(id).value.trim(); });
   await setDoc(doc(db, "settings", "printFormMemo"), values, { merge: true });
+  const entries = collectDeptPhoneRows();
+  await setDoc(doc(db, "settings", "deptPhoneDirectory"), { entries }, { merge: true });
   alert("บันทึกการตั้งค่าหนังสือขออนุมัติลาเวร/แทนเวรเรียบร้อย");
 };
 function memoShiftTimeLabel(shift) {
@@ -1186,11 +1247,17 @@ function isWithinMemoLookback(r) {
   const cutoff = new Date(); cutoff.setHours(0, 0, 0, 0); cutoff.setDate(cutoff.getDate() - MEMO_LOOKBACK_DAYS);
   return memoReqDates(r).some((d) => d >= cutoff);
 }
+// ตำแหน่ง+แผนก ต่อกันเป็นบรรทัดเดียว เช่น "พชง.5 ผปบ.กฟส.เบตง" — ใช้ทั้งในรายการ "ปฏิบัติงานแทน...", ใต้ชื่อผู้ลงนาม และช่อง "จาก"
+function staffPosDept(st) {
+  if (!st) return "";
+  return [st.position, st.department].filter(Boolean).join(" ");
+}
 // สร้าง "เรื่อง" และ "เนื้อหา" อัตโนมัติจากคำขอฝากเวร/แลกเวรที่เลือก (resolved ด้วย staffMap เพื่อได้ชื่อ-สกุลล้วน ไม่ติดชื่อเล่น)
-function buildMemoTexts(selected, staffMap, tpl) {
+// issuerName = ชื่อผู้ออกหนังสือ (USER ที่ล็อกอินอยู่) — ถ้ามี ใช้แทน {names} ในช่อง "เรื่อง" แทนการรวมชื่อทุกคนในคำขอ
+function buildMemoTexts(selected, staffMap, tpl, issuerName) {
   const nameOf = (id, fallback) => (staffMap.get(id) || {}).name || fallback;
   const entries = selected.flatMap(memoLeaveEntries);
-  const names = [...new Set(entries.map((e) => nameOf(e.leaveStaffId, e.leaveName)))].join(", ");
+  const names = issuerName || [...new Set(entries.map((e) => nameOf(e.leaveStaffId, e.leaveName)))].join(", ");
   const monthsUsed = [...new Set(entries.map((e) => e.yyyyMm))];
   const monthFull = memoFullMonth(monthsUsed[0]);
   const monthShort = monthsUsed.map(memoShortMonth).join("/");
@@ -1210,9 +1277,9 @@ function buildMemoListHtml(selected, staffMap) {
   const entries = selected.flatMap(memoLeaveEntries);
   return `<ol class="memo-list">` + entries.map((e) => {
     const leaveSt = staffMap.get(e.leaveStaffId) || {}, coverSt = staffMap.get(e.coverStaffId) || {};
-    const posTxt = coverSt.position ? ` ${escapeHtml(coverSt.position)}` : "";
-    const deptTxt = coverSt.department ? ` ${escapeHtml(coverSt.department)}` : "";
-    return `<li>${escapeHtml(coverSt.name || e.coverName)} เลขประจำตัว ${escapeHtml(coverSt.empId || "")}${posTxt}${deptTxt} ปฏิบัติงานแทน ${escapeHtml(leaveSt.name || e.leaveName)} ในวันที่
+    const refTxt = staffPosDept(coverSt);
+    const refTxtHtml = refTxt ? ` ${escapeHtml(refTxt)}` : "";
+    return `<li>${escapeHtml(coverSt.name || e.coverName)} เลขประจำตัว ${escapeHtml(coverSt.empId || "")}${refTxtHtml} ปฏิบัติงานแทน ${escapeHtml(leaveSt.name || e.leaveName)} ในวันที่
       <div class="memo-sub">- ${memoShortDate(e.yyyyMm, e.day)} ระหว่างเวลา ${memoShiftTimeLabel(e.shift)}</div></li>`;
   }).join("") + `</ol>`;
 }
@@ -1234,8 +1301,7 @@ function buildMemoPrintPage(selected, staffMap, signers, docNo, docDateThai, sub
       ${signers.map((st) => `<div class="memo-signer">
         <div class="pf-sign-space"></div>
         <div>(${escapeHtml(st.name || "")})</div>
-        <div>${escapeHtml(st.position || "")}</div>
-        <div>${escapeHtml(st.department || "")}</div>
+        <div>${escapeHtml(staffPosDept(st))}</div>
       </div>`).join("")}
     </div>
     <div class="memo-approval">
@@ -1251,7 +1317,7 @@ function buildMemoPrintPage(selected, staffMap, signers, docNo, docDateThai, sub
 async function openMemoBuilder() {
   const [allReqs, allStaff] = await Promise.all([getAllSwapRequests(), getAllStaff()]);
   const staffMap = new Map(allStaff.map((x) => [x.id, x]));
-  let covers = allReqs.filter((r) => (r.type === "cover" || r.type === "swap") && isWithinMemoLookback(r));
+  let covers = allReqs.filter((r) => (r.type === "cover" || r.type === "swap") && r.status === "approved" && isWithinMemoLookback(r));
   // คนทั่วไป (ไม่ใช่แอดมิน) ออกหนังสือได้เฉพาะคำขอที่ตัวเองเกี่ยวข้อง (เป็นผู้ฝากเวร/แลกเวร หรือผู้รับฝากเวร) เท่านั้น
   if (currentRole !== "admin") {
     const myId = currentStaffProfile && currentStaffProfile.id;
@@ -1259,13 +1325,13 @@ async function openMemoBuilder() {
     covers = covers.filter((r) => r.fromStaffId === myId || r.toStaffId === myId);
   }
   covers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  if (!covers.length) { alert(`ไม่พบคำขอ "ฝากเวร/แลกเวร" ที่เกี่ยวข้องกับคุณในช่วง ${MEMO_LOOKBACK_DAYS} วันล่าสุด (ระบบไม่ดึงคำขอที่เก่ากว่านี้มาแสดง)`); return; }
+  if (!covers.length) { alert(`ไม่พบคำขอ "ฝากเวร/แลกเวร" ที่อนุมัติแล้วและเกี่ยวข้องกับคุณในช่วง ${MEMO_LOOKBACK_DAYS} วันล่าสุด (ระบบดึงมาเฉพาะคำขอที่อนุมัติแล้ว และไม่เกินนี้)`); return; }
 
   const ov = document.createElement("div");
   ov.className = "modal-overlay"; ov.id = "memoBuilderModal"; ov.style.zIndex = "110";
   ov.innerHTML = `<div class="modal-box" style="max-width:640px;">
     <h3>📄 ออกหนังสือขออนุมัติลาเวร/แทนเวร (Standby)</h3>
-    <p class="auth-sub" style="margin:0 0 10px;">เลือกคำขอ "ฝากเวร/แลกเวร" ที่จะรวมลงหนังสือฉบับนี้ (เช่น เลือก 2 รายการ กรณีสลับกันไปมาคนละวัน) — แสดงเฉพาะคำขอในช่วง ${MEMO_LOOKBACK_DAYS} วันล่าสุด${currentRole !== "admin" ? " และที่คุณเกี่ยวข้อง" : ""}</p>
+    <p class="auth-sub" style="margin:0 0 10px;">เลือกคำขอ "ฝากเวร/แลกเวร" ที่จะรวมลงหนังสือฉบับนี้ (เช่น เลือก 2 รายการ กรณีสลับกันไปมาคนละวัน) — แสดงเฉพาะคำขอที่อนุมัติแล้วในช่วง ${MEMO_LOOKBACK_DAYS} วันล่าสุด${currentRole !== "admin" ? " และที่คุณเกี่ยวข้อง" : ""}</p>
     <div id="memoReqList" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:12px;">
       ${covers.map((r) => {
         const fromSt = staffMap.get(r.fromStaffId), toSt = staffMap.get(r.toStaffId);
@@ -1309,7 +1375,9 @@ async function openMemoBuilder() {
     const signers = getSigners(selected);
     previewEl.textContent = signers.map((st) => st.name).join(", ");
     const tpl = await getMemoSettings();
-    const { subject, body } = buildMemoTexts(selected, staffMap, tpl);
+    // "เรื่อง" ใช้ชื่อผู้ออกหนังสือ (USER ที่ล็อกอินอยู่) แทนการรวมชื่อทุกคนในคำขอ
+    const issuerName = currentStaffProfile ? currentStaffProfile.name : null;
+    const { subject, body } = buildMemoTexts(selected, staffMap, tpl, issuerName);
     document.getElementById("memoSubject").value = subject;
     document.getElementById("memoBody").value = body;
   };
@@ -1325,7 +1393,18 @@ async function openMemoBuilder() {
     const subject = document.getElementById("memoSubject").value.trim();
     const bodyText = document.getElementById("memoBody").value.trim();
     const tpl = await getMemoSettings();
-    const html = buildMemoPrintPage(selected, staffMap, signers, docNo, memoFullDateFromISO(docDateIso), subject, bodyText, tpl);
+    // "จาก" = ตำแหน่ง+แผนกของผู้ออกหนังสือ (USER ที่ล็อกอินอยู่) ถ้ามี ไม่งั้นใช้ค่าเริ่มต้นจากตั้งค่า
+    // เบอร์โทร/ชื่อแผนกท้ายฟอร์ม = มองหาแผนกของผู้ออกหนังสือในรายการ "แผนก/เบอร์โทร ตามตำแหน่งย่อ" ที่แอดมินตั้งไว้ ถ้าไม่พบใช้ค่าเริ่มต้น
+    const issuer = currentStaffProfile;
+    const directory = await getDeptPhoneDirectory();
+    const deptEntry = issuer ? findDeptPhoneEntry(directory, issuer.department) : null;
+    const s = {
+      ...tpl,
+      from: (issuer && staffPosDept(issuer)) || tpl.from,
+      footerDept: (deptEntry && deptEntry.fullName) || tpl.footerDept,
+      footerPhone: (deptEntry && deptEntry.phone) || tpl.footerPhone,
+    };
+    const html = buildMemoPrintPage(selected, staffMap, signers, docNo, memoFullDateFromISO(docDateIso), subject, bodyText, s);
     document.getElementById("printFormArea").innerHTML = html;
     document.body.classList.add("printing-form");
     close();
