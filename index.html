@@ -263,17 +263,21 @@ select.cell-select{font-family:inherit;font-size:12px;border:1px solid var(--lin
 .pf-footer{display:flex;justify-content:space-between;margin-top:8px;font-size:10px;gap:20px;}
 .pf-footer .pf-col{flex:1;text-align:center;}
 .pf-sign-space{height:18px;}
-.print-page.memo{font-size:13px;line-height:1.7;}
-.print-page.memo .pf-meta-table{font-size:12.5px;}
-.memo-body{margin:10px 0 6px;text-align:justify;text-indent:40px;}
-.memo-list{margin:0 0 8px;padding-left:28px;}
-.memo-list li{margin-bottom:6px;}
-.memo-sub{padding-left:4px;}
-.memo-closing{margin:10px 0 0;text-indent:40px;}
-.memo-signers{display:flex;justify-content:center;gap:48px;margin-top:30px;flex-wrap:wrap;text-align:center;}
-.memo-signer{min-width:150px;}
-.memo-approval{margin:22px 0 0 auto;width:230px;text-align:center;}
-.memo-foot-dept{margin-top:26px;font-size:10.5px;}
+.print-page.memo{font-size:14.5px;line-height:1.85;}
+.print-page.memo .pf-header-logo{height:22mm;}
+.print-page.memo .pf-meta-table{font-size:13.5px;margin:6px 0 12px;}
+.print-page.memo .pf-meta-table td{padding:2.5px 6px;line-height:1.6;}
+.print-page.memo .pf-meta-label{width:60px;}
+.memo-body{margin:14px 0 10px;text-align:justify;text-indent:48px;}
+.memo-list{margin:0 0 12px;padding-left:34px;}
+.memo-list li{margin-bottom:10px;}
+.memo-sub{padding-left:4px;margin-top:2px;}
+.memo-closing{margin:14px 0 0;text-indent:48px;}
+.memo-signers{display:flex;justify-content:center;gap:56px;margin-top:40px;flex-wrap:wrap;text-align:center;}
+.memo-signer{min-width:170px;}
+.print-page.memo .pf-sign-space{height:24px;}
+.memo-approval{margin:26px 0 0 auto;width:260px;text-align:center;}
+.memo-foot-dept{margin-top:24px;font-size:12px;}
 
 body.printing-form .shell{display:none !important;}
 body.printing-form #printFormArea{display:block;}
@@ -641,7 +645,8 @@ body.printing-form #printFormArea{display:block;}
           <div class="field grow"><label>ชื่อ-สกุล</label><input type="text" id="newStaffName"></div>
           <div class="field grow" id="newStaffNicknameField"><label>ชื่อเล่น (แสดงในปฏิทินเวร)</label><input type="text" id="newStaffNickname"></div>
           <div class="field grow" id="newStaffEmpIdField"><label>รหัสพนักงาน</label><input type="text" id="newStaffEmpId"></div>
-          <div class="field grow hidden" id="newStaffPositionField"><label>ตำแหน่ง</label><input type="text" id="newStaffPosition"></div>
+          <div class="field grow" id="newStaffPositionField"><label>ตำแหน่ง</label><input type="text" id="newStaffPosition" placeholder="เช่น พชง3.ผปบ.กฟส.เบตง"></div>
+          <div class="field grow" id="newStaffDepartmentField"><label>แผนก</label><input type="text" id="newStaffDepartment" placeholder="เช่น แผนกปฏิบัติการและบำรุงรักษาระบบไฟฟ้า"></div>
           <button class="btn btn-primary" id="addStaffBtn" style="height:38px;">+ เพิ่มพนักงาน</button>
         </div>
       </div>
@@ -1158,18 +1163,42 @@ function memoFullDateFromISO(iso) {
   const [y, m, d] = iso.split("-").map(Number);
   return `${String(d).padStart(2, "0")} ${THAI_MONTHS[m - 1]} ${y + 543}`;
 }
-// สร้าง "เรื่อง" และ "เนื้อหา" อัตโนมัติจากคำขอฝากเวรที่เลือก (resolved ด้วย staffMap เพื่อได้ชื่อ-สกุลล้วน ไม่ติดชื่อเล่น)
+// แตกคำขอ 1 รายการ ให้เป็น "การลาเวร+คนแทน" ทีละคู่ — คำขอ "ฝากเวร" (cover) มี 1 คู่ (from ลา, to แทน)
+// ส่วนคำขอ "แลกเวร" (swap) จริงๆ คือ 2 คู่ซ้อนกัน (from ลาวันของ from โดย to แทน, และ to ลาวันของ to โดย from แทน)
+function memoLeaveEntries(r) {
+  if (r.type === "swap") {
+    return [
+      { leaveStaffId: r.fromStaffId, leaveName: r.from.name, coverStaffId: r.toStaffId, coverName: r.to.name, yyyyMm: r.from.yyyyMm, day: r.from.day, shift: r.from.shift },
+      { leaveStaffId: r.toStaffId, leaveName: r.to.name, coverStaffId: r.fromStaffId, coverName: r.from.name, yyyyMm: r.to.yyyyMm, day: r.to.day, shift: r.to.shift },
+    ];
+  }
+  return [{ leaveStaffId: r.fromStaffId, leaveName: r.from.name, coverStaffId: r.toStaffId, coverName: r.to.name, yyyyMm: r.from.yyyyMm, day: r.from.day, shift: r.from.shift }];
+}
+// จำกัดรายการคำขอให้เลือกออกหนังสือ ไม่ให้ย้อนหลังเกินไป — เก็บเฉพาะคำขอที่มีวันที่เกี่ยวข้อง (ของฝ่ายใดฝ่ายหนึ่ง) อยู่ในช่วง 10 วันล่าสุดนี้เป็นต้นไป (รวมวันในอนาคตด้วย)
+const MEMO_LOOKBACK_DAYS = 10;
+function memoReqDates(r) {
+  const toDate = (yyyyMm, day) => { const [y, m] = yyyyMm.split("-").map(Number); return new Date(y, m - 1, day); };
+  const dates = [toDate(r.from.yyyyMm, r.from.day)];
+  if (r.type === "swap") dates.push(toDate(r.to.yyyyMm, r.to.day));
+  return dates;
+}
+function isWithinMemoLookback(r) {
+  const cutoff = new Date(); cutoff.setHours(0, 0, 0, 0); cutoff.setDate(cutoff.getDate() - MEMO_LOOKBACK_DAYS);
+  return memoReqDates(r).some((d) => d >= cutoff);
+}
+// สร้าง "เรื่อง" และ "เนื้อหา" อัตโนมัติจากคำขอฝากเวร/แลกเวรที่เลือก (resolved ด้วย staffMap เพื่อได้ชื่อ-สกุลล้วน ไม่ติดชื่อเล่น)
 function buildMemoTexts(selected, staffMap, tpl) {
   const nameOf = (id, fallback) => (staffMap.get(id) || {}).name || fallback;
-  const names = [...new Set(selected.map((r) => nameOf(r.fromStaffId, r.from.name)))].join(", ");
-  const monthsUsed = [...new Set(selected.map((r) => r.from.yyyyMm))];
+  const entries = selected.flatMap(memoLeaveEntries);
+  const names = [...new Set(entries.map((e) => nameOf(e.leaveStaffId, e.leaveName)))].join(", ");
+  const monthsUsed = [...new Set(entries.map((e) => e.yyyyMm))];
   const monthFull = memoFullMonth(monthsUsed[0]);
   const monthShort = monthsUsed.map(memoShortMonth).join("/");
   const byPerson = new Map();
-  selected.forEach((r) => {
-    const key = nameOf(r.fromStaffId, r.from.name);
+  entries.forEach((e) => {
+    const key = nameOf(e.leaveStaffId, e.leaveName);
     if (!byPerson.has(key)) byPerson.set(key, []);
-    byPerson.get(key).push(memoShortDate(r.from.yyyyMm, r.from.day));
+    byPerson.get(key).push(memoShortDate(e.yyyyMm, e.day));
   });
   const reasonList = "เนื่องจาก" + [...byPerson.entries()].map(([name, days]) =>
     `${name} ขอลาเวรในช่วงวันที่ ${[...new Set(days)].join(", ")}`).join(" และ");
@@ -1178,11 +1207,13 @@ function buildMemoTexts(selected, staffMap, tpl) {
   return { subject, body };
 }
 function buildMemoListHtml(selected, staffMap) {
-  return `<ol class="memo-list">` + selected.map((r) => {
-    const fromSt = staffMap.get(r.fromStaffId) || {}, toSt = staffMap.get(r.toStaffId) || {};
-    const posTxt = toSt.position ? ` ${escapeHtml(toSt.position)}` : "";
-    return `<li>${escapeHtml(toSt.name || r.to.name)} เลขประจำตัว ${escapeHtml(toSt.empId || "")}${posTxt} ปฏิบัติงานแทน ${escapeHtml(fromSt.name || r.from.name)} ในวันที่
-      <div class="memo-sub">- ${memoShortDate(r.from.yyyyMm, r.from.day)} ระหว่างเวลา ${memoShiftTimeLabel(r.from.shift)}</div></li>`;
+  const entries = selected.flatMap(memoLeaveEntries);
+  return `<ol class="memo-list">` + entries.map((e) => {
+    const leaveSt = staffMap.get(e.leaveStaffId) || {}, coverSt = staffMap.get(e.coverStaffId) || {};
+    const posTxt = coverSt.position ? ` ${escapeHtml(coverSt.position)}` : "";
+    const deptTxt = coverSt.department ? ` ${escapeHtml(coverSt.department)}` : "";
+    return `<li>${escapeHtml(coverSt.name || e.coverName)} เลขประจำตัว ${escapeHtml(coverSt.empId || "")}${posTxt}${deptTxt} ปฏิบัติงานแทน ${escapeHtml(leaveSt.name || e.leaveName)} ในวันที่
+      <div class="memo-sub">- ${memoShortDate(e.yyyyMm, e.day)} ระหว่างเวลา ${memoShiftTimeLabel(e.shift)}</div></li>`;
   }).join("") + `</ol>`;
 }
 // signers = พนักงานทุกคนที่เกี่ยวข้องในคำขอที่เลือก (ทั้งฝ่ายลาเวรและฝ่ายรับฝากเวร) ต้องเซ็นรับทราบ/ยินยอมทุกคน
@@ -1204,6 +1235,7 @@ function buildMemoPrintPage(selected, staffMap, signers, docNo, docDateThai, sub
         <div class="pf-sign-space"></div>
         <div>(${escapeHtml(st.name || "")})</div>
         <div>${escapeHtml(st.position || "")}</div>
+        <div>${escapeHtml(st.department || "")}</div>
       </div>`).join("")}
     </div>
     <div class="memo-approval">
@@ -1219,25 +1251,29 @@ function buildMemoPrintPage(selected, staffMap, signers, docNo, docDateThai, sub
 async function openMemoBuilder() {
   const [allReqs, allStaff] = await Promise.all([getAllSwapRequests(), getAllStaff()]);
   const staffMap = new Map(allStaff.map((x) => [x.id, x]));
-  let covers = allReqs.filter((r) => r.type === "cover");
-  // คนทั่วไป (ไม่ใช่แอดมิน) ออกหนังสือได้เฉพาะคำขอที่ตัวเองเกี่ยวข้อง (เป็นผู้ฝากเวร หรือผู้รับฝากเวร) เท่านั้น
+  let covers = allReqs.filter((r) => (r.type === "cover" || r.type === "swap") && isWithinMemoLookback(r));
+  // คนทั่วไป (ไม่ใช่แอดมิน) ออกหนังสือได้เฉพาะคำขอที่ตัวเองเกี่ยวข้อง (เป็นผู้ฝากเวร/แลกเวร หรือผู้รับฝากเวร) เท่านั้น
   if (currentRole !== "admin") {
     const myId = currentStaffProfile && currentStaffProfile.id;
     if (!myId) { alert("ไม่พบข้อมูลพนักงานที่ผูกกับบัญชีนี้ กรุณาติดต่อแอดมิน"); return; }
     covers = covers.filter((r) => r.fromStaffId === myId || r.toStaffId === myId);
   }
   covers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  if (!covers.length) { alert('ยังไม่มีคำขอ "ฝากเวร" (ขอให้อยู่แทน) ที่เกี่ยวข้องกับคุณในระบบ'); return; }
+  if (!covers.length) { alert(`ไม่พบคำขอ "ฝากเวร/แลกเวร" ที่เกี่ยวข้องกับคุณในช่วง ${MEMO_LOOKBACK_DAYS} วันล่าสุด (ระบบไม่ดึงคำขอที่เก่ากว่านี้มาแสดง)`); return; }
 
   const ov = document.createElement("div");
   ov.className = "modal-overlay"; ov.id = "memoBuilderModal"; ov.style.zIndex = "110";
   ov.innerHTML = `<div class="modal-box" style="max-width:640px;">
     <h3>📄 ออกหนังสือขออนุมัติลาเวร/แทนเวร (Standby)</h3>
-    <p class="auth-sub" style="margin:0 0 10px;">เลือกคำขอ "ฝากเวร" ที่จะรวมลงหนังสือฉบับนี้ (เช่น เลือก 2 รายการ กรณีสลับกันไปมาคนละวัน) ${currentRole !== "admin" ? "— แสดงเฉพาะคำขอที่คุณเกี่ยวข้อง" : ""}</p>
+    <p class="auth-sub" style="margin:0 0 10px;">เลือกคำขอ "ฝากเวร/แลกเวร" ที่จะรวมลงหนังสือฉบับนี้ (เช่น เลือก 2 รายการ กรณีสลับกันไปมาคนละวัน) — แสดงเฉพาะคำขอในช่วง ${MEMO_LOOKBACK_DAYS} วันล่าสุด${currentRole !== "admin" ? " และที่คุณเกี่ยวข้อง" : ""}</p>
     <div id="memoReqList" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:12px;">
       ${covers.map((r) => {
         const fromSt = staffMap.get(r.fromStaffId), toSt = staffMap.get(r.toStaffId);
-        const label = `${escapeHtml(fromSt ? fromSt.name : r.from.name)} → ${escapeHtml(toSt ? toSt.name : r.to.name)} · ${memoShortDate(r.from.yyyyMm, r.from.day)} ช่วง${r.from.shift + 1} · <span style="opacity:.7;">${SWAP_STATUS_LABEL[r.status] || r.status}</span>`;
+        const arrow = r.type === "swap" ? "⇄" : "→";
+        const dateTxt = r.type === "swap"
+          ? `${memoShortDate(r.from.yyyyMm, r.from.day)} ช่วง${r.from.shift + 1} ⇄ ${memoShortDate(r.to.yyyyMm, r.to.day)} ช่วง${r.to.shift + 1}`
+          : `${memoShortDate(r.from.yyyyMm, r.from.day)} ช่วง${r.from.shift + 1}`;
+        const label = `${escapeHtml(fromSt ? fromSt.name : r.from.name)} ${arrow} ${escapeHtml(toSt ? toSt.name : r.to.name)} · ${dateTxt} · <span style="opacity:.7;">${SWAP_STATUS_LABEL[r.status] || r.status}</span>`;
         return `<label style="display:block;padding:4px 0;"><input type="checkbox" class="memo-req-cb" data-id="${r.id}" style="width:auto;margin-right:6px;">${label}</label>`;
       }).join("")}
     </div>
@@ -1281,7 +1317,7 @@ async function openMemoBuilder() {
 
   document.getElementById("memoPrintBtn").onclick = async () => {
     const selected = getSelected();
-    if (!selected.length) { alert('กรุณาเลือกคำขอ "ฝากเวร" อย่างน้อย 1 รายการ'); return; }
+    if (!selected.length) { alert('กรุณาเลือกคำขออย่างน้อย 1 รายการ'); return; }
     const signers = getSigners(selected);
     const docNo = document.getElementById("memoDocNo").value.trim();
     const docDateIso = document.getElementById("memoDocDate").value;
@@ -1389,10 +1425,10 @@ async function _getStaffByGroup(groupId) {
   const snap = await getDocs(query(collection(db, "staff"), where("groupId", "==", groupId)));
   return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
-async function addStaff(groupId, name, empId, nickname, position) {
+async function addStaff(groupId, name, empId, nickname, position, department) {
   const existing = await getStaffByGroup(groupId);
   const maxOrder = existing.reduce((m, s) => Math.max(m, s.order ?? 0), 0);
-  await addDoc(collection(db, "staff"), { name, empId: empId || "", groupId, order: maxOrder + 1, linkedUid: null, nickname: nickname || "", position: position || "" });
+  await addDoc(collection(db, "staff"), { name, empId: empId || "", groupId, order: maxOrder + 1, linkedUid: null, nickname: nickname || "", position: position || "", department: department || "" });
 }
 async function getAllStaff() { return memo("staff", _getAllStaff); }
 async function _getAllStaff() {
@@ -1950,7 +1986,6 @@ function onStaffTabSelect(groupId) {
   const insp = isInspectorGroup(g);
   document.getElementById("newStaffNicknameField").classList.toggle("hidden", insp);
   document.getElementById("newStaffEmpIdField").classList.toggle("hidden", insp);
-  document.getElementById("newStaffPositionField").classList.toggle("hidden", !insp);
   renderStaffList();
 }
 async function renderStaffList() {
@@ -1970,22 +2005,26 @@ async function renderStaffList() {
   const list = fullList.filter((s) => !s.deleted);
   const deletedList = fullList.filter((s) => s.deleted);
   let html = "";
+  // ตำแหน่ง + แผนก เก็บไว้กับพนักงานทุกคนทุกกลุ่ม (ไม่ใช่แค่ผู้ตรวจเวร) ใช้เป็นข้อมูลอ้างอิงดึงไปเขียนในหนังสือ (เช่น หนังสือขออนุมัติลาเวร/แทนเวร)
+  const positionInput = (s, w) => `<input type="text" class="position-input" data-id="${s.id}" value="${escapeHtml(s.position || "")}" placeholder="ใส่ตำแหน่ง" style="width:${w};padding:4px 6px;border:1px solid var(--line);border-radius:2px;font-family:inherit;">`;
+  const departmentInput = (s, w) => `<input type="text" class="department-input" data-id="${s.id}" value="${escapeHtml(s.department || "")}" placeholder="ใส่แผนก" style="width:${w};padding:4px 6px;border:1px solid var(--line);border-radius:2px;font-family:inherit;">`;
   if (!list.length) html += `<div class="empty-hint">ยังไม่มีพนักงานในกลุ่มนี้</div>`;
   else if (isMobileView()) {
     html = list.map((s, idx) => `<div class="m-card">
       <div class="m-card-head"><span class="m-idx">${idx + 1}</span><strong class="m-title" style="flex:1;">${nameInput(s, "100%")}</strong>${accountTag(s)}</div>
       ${insp ? "" : `<div class="m-row"><span class="m-label">จัดเวร</span>${rotToggle(s)}</div>`}
-      ${insp
-        ? `<div class="m-row"><span class="m-label">ตำแหน่ง</span><input type="text" class="position-input m-input" data-id="${s.id}" value="${escapeHtml(s.position || "")}" placeholder="ใส่ตำแหน่ง"></div>`
-        : `<div class="m-row"><span class="m-label">ชื่อเล่น</span><input type="text" class="nickname-input m-input" data-id="${s.id}" value="${escapeHtml(s.nickname || "")}" placeholder="ใส่ชื่อเล่น"></div>
+      ${insp ? "" : `<div class="m-row"><span class="m-label">ชื่อเล่น</span><input type="text" class="nickname-input m-input" data-id="${s.id}" value="${escapeHtml(s.nickname || "")}" placeholder="ใส่ชื่อเล่น"></div>
       <div class="m-row"><span class="m-label">รหัสพนักงาน</span><span>${escapeHtml(String(s.empId ?? ""))}</span></div>`}
+      <div class="m-row"><span class="m-label">ตำแหน่ง</span>${positionInput(s, "100%").replace('class="position-input"', 'class="position-input m-input"')}</div>
+      <div class="m-row"><span class="m-label">แผนก</span>${departmentInput(s, "100%").replace('class="department-input"', 'class="department-input m-input"')}</div>
       <div class="m-actions"><button class="mini-btn" data-act="up" data-id="${s.id}">▲ ขึ้น</button><button class="mini-btn" data-act="down" data-id="${s.id}">▼ ลง</button><button class="mini-btn mini-danger" data-act="del" data-id="${s.id}">ลบ</button></div>
     </div>`).join("");
   } else if (insp) {
-    html = `<table><thead><tr><th style="text-align:left;">ลำดับ</th><th style="text-align:left;">ชื่อ-สกุล</th><th>ตำแหน่ง</th><th>สถานะบัญชี</th><th>จัดการ</th></tr></thead><tbody>`;
+    html = `<table><thead><tr><th style="text-align:left;">ลำดับ</th><th style="text-align:left;">ชื่อ-สกุล</th><th>ตำแหน่ง</th><th>แผนก</th><th>สถานะบัญชี</th><th>จัดการ</th></tr></thead><tbody>`;
     list.forEach((s, idx) => {
       html += `<tr><td>${idx + 1}</td><td class="name-cell">${nameInput(s, "190px")}</td>
-        <td><input type="text" class="position-input" data-id="${s.id}" value="${escapeHtml(s.position || "")}" placeholder="ใส่ตำแหน่ง" style="width:140px;padding:4px 6px;border:1px solid var(--line);border-radius:2px;font-family:inherit;"></td>
+        <td>${positionInput(s, "130px")}</td>
+        <td>${departmentInput(s, "150px")}</td>
         <td>${accountTag(s)}</td>
         <td><button class="mini-btn" data-act="up" data-id="${s.id}">▲</button>
         <button class="mini-btn" data-act="down" data-id="${s.id}">▼</button>
@@ -1993,11 +2032,13 @@ async function renderStaffList() {
     });
     html += "</tbody></table>";
   } else {
-    html = `<table><thead><tr><th style="text-align:left;">ลำดับ</th><th style="text-align:left;">ชื่อ-สกุล</th><th>ชื่อเล่น</th><th>รหัสพนักงาน</th><th>จัดเวร</th><th>สถานะบัญชี</th><th>จัดการ</th></tr></thead><tbody>`;
+    html = `<table><thead><tr><th style="text-align:left;">ลำดับ</th><th style="text-align:left;">ชื่อ-สกุล</th><th>ชื่อเล่น</th><th>รหัสพนักงาน</th><th>ตำแหน่ง</th><th>แผนก</th><th>จัดเวร</th><th>สถานะบัญชี</th><th>จัดการ</th></tr></thead><tbody>`;
   list.forEach((s, idx) => {
     html += `<tr${s.noRotation ? ' style="background:#FFF8EC;"' : ""}><td>${idx + 1}</td><td class="name-cell">${nameInput(s, "190px")}</td>
       <td><input type="text" class="nickname-input" data-id="${s.id}" value="${s.nickname || ""}" placeholder="ใส่ชื่อเล่น" style="width:100px;padding:4px 6px;border:1px solid var(--line);border-radius:2px;font-family:inherit;"></td>
       <td>${s.empId}</td>
+      <td>${positionInput(s, "120px")}</td>
+      <td>${departmentInput(s, "140px")}</td>
       <td>${rotToggle(s)}</td>
       <td>${accountTag(s)}</td>
       <td><button class="mini-btn" data-act="up" data-id="${s.id}">▲</button>
@@ -2044,6 +2085,9 @@ async function renderStaffList() {
   box.querySelectorAll(".position-input").forEach((inp) => {
     inp.onchange = async () => { await updateStaffField(inp.dataset.id, "position", inp.value.trim()); };
   });
+  box.querySelectorAll(".department-input").forEach((inp) => {
+    inp.onchange = async () => { await updateStaffField(inp.dataset.id, "department", inp.value.trim()); };
+  });
   box.querySelectorAll(".mini-btn").forEach((btn) => {
     btn.onclick = async () => {
       const id = btn.dataset.id, act = btn.dataset.act;
@@ -2072,6 +2116,7 @@ document.getElementById("addStaffBtn").onclick = async () => {
   const nickname = document.getElementById("newStaffNickname").value.trim();
   const empId = document.getElementById("newStaffEmpId").value.trim();
   const position = document.getElementById("newStaffPosition").value.trim();
+  const department = document.getElementById("newStaffDepartment").value.trim();
   if (!name || !activeStaffGroupId) return;
   if (insp) { if (!position) { alert("กรุณากรอกตำแหน่ง"); return; } }
   else if (!empId) { return; }
@@ -2079,11 +2124,12 @@ document.getElementById("addStaffBtn").onclick = async () => {
   const oldLabel = btn.innerHTML;
   btn.disabled = true; btn.innerHTML = "⏳ กำลังเพิ่ม…";
   try {
-    await addStaff(activeStaffGroupId, name, empId, nickname, position);
+    await addStaff(activeStaffGroupId, name, empId, nickname, position, department);
     document.getElementById("newStaffName").value = "";
     document.getElementById("newStaffNickname").value = "";
     document.getElementById("newStaffEmpId").value = "";
     document.getElementById("newStaffPosition").value = "";
+    document.getElementById("newStaffDepartment").value = "";
     await renderStaffList();
   } finally { btn.disabled = false; btn.innerHTML = oldLabel; }
 };
