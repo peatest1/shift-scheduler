@@ -270,6 +270,9 @@ select.cell-select{font-family:inherit;font-size:12px;border:1px solid var(--lin
 .memo-list li{margin-bottom:6px;}
 .memo-sub{padding-left:4px;}
 .memo-closing{margin:10px 0 0;text-indent:40px;}
+.memo-signers{display:flex;justify-content:center;gap:48px;margin-top:30px;flex-wrap:wrap;text-align:center;}
+.memo-signer{min-width:150px;}
+.memo-approval{margin:22px 0 0 auto;width:230px;text-align:center;}
 .memo-foot-dept{margin-top:26px;font-size:10.5px;}
 
 body.printing-form .shell{display:none !important;}
@@ -1182,7 +1185,8 @@ function buildMemoListHtml(selected, staffMap) {
       <div class="memo-sub">- ${memoShortDate(r.from.yyyyMm, r.from.day)} ระหว่างเวลา ${memoShiftTimeLabel(r.from.shift)}</div></li>`;
   }).join("") + `</ol>`;
 }
-function buildMemoPrintPage(selected, staffMap, signerStaff, docNo, docDateThai, subject, bodyText, s) {
+// signers = พนักงานทุกคนที่เกี่ยวข้องในคำขอที่เลือก (ทั้งฝ่ายลาเวรและฝ่ายรับฝากเวร) ต้องเซ็นรับทราบ/ยินยอมทุกคน
+function buildMemoPrintPage(selected, staffMap, signers, docNo, docDateThai, subject, bodyText, s) {
   return `
   <div class="print-page memo">
     <div class="pf-header"><img src="data:image/png;base64,${PEA_HEADER_LOGO_BASE64}" alt="การไฟฟ้าส่วนภูมิภาค PROVINCIAL ELECTRICITY AUTHORITY" class="pf-header-logo"></div>
@@ -1195,20 +1199,19 @@ function buildMemoPrintPage(selected, staffMap, signerStaff, docNo, docDateThai,
     <p class="memo-body">${escapeHtml(bodyText)}</p>
     ${buildMemoListHtml(selected, staffMap)}
     <p class="memo-closing">${escapeHtml(s.closingText)}</p>
-    <div class="pf-footer" style="margin-top:28px;align-items:flex-start;">
-      <div class="pf-col" style="flex:1;"></div>
-      <div class="pf-col" style="flex:1;padding-top:10px;">
+    <div class="memo-signers">
+      ${signers.map((st) => `<div class="memo-signer">
         <div class="pf-sign-space"></div>
-        <div>(${escapeHtml(signerStaff.name || "")})</div>
-        <div>${escapeHtml(signerStaff.position || "")}</div>
-      </div>
-      <div class="pf-col" style="flex:1.2;">
-        <div>เรียน ${escapeHtml(s.approveAddressee)}</div>
-        <div style="margin-top:4px;">อนุมัติ</div>
-        <div class="pf-sign-space"></div>
-        <div style="margin-top:8px;">(${escapeHtml(s.managerName || "")})</div>
-        <div>${escapeHtml(s.managerTitle || "")}</div>
-      </div>
+        <div>(${escapeHtml(st.name || "")})</div>
+        <div>${escapeHtml(st.position || "")}</div>
+      </div>`).join("")}
+    </div>
+    <div class="memo-approval">
+      <div>เรียน ${escapeHtml(s.approveAddressee)}</div>
+      <div style="margin-top:4px;">อนุมัติ</div>
+      <div class="pf-sign-space"></div>
+      <div style="margin-top:8px;">(${escapeHtml(s.managerName || "")})</div>
+      <div>${escapeHtml(s.managerTitle || "")}</div>
     </div>
     <div class="memo-foot-dept">${escapeHtml(s.footerDept)}<br>${escapeHtml(s.footerPhone)}</div>
   </div>`;
@@ -1216,14 +1219,21 @@ function buildMemoPrintPage(selected, staffMap, signerStaff, docNo, docDateThai,
 async function openMemoBuilder() {
   const [allReqs, allStaff] = await Promise.all([getAllSwapRequests(), getAllStaff()]);
   const staffMap = new Map(allStaff.map((x) => [x.id, x]));
-  const covers = allReqs.filter((r) => r.type === "cover").sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  if (!covers.length) { alert('ยังไม่มีคำขอ "ฝากเวร" (ขอให้อยู่แทน) ในระบบ'); return; }
+  let covers = allReqs.filter((r) => r.type === "cover");
+  // คนทั่วไป (ไม่ใช่แอดมิน) ออกหนังสือได้เฉพาะคำขอที่ตัวเองเกี่ยวข้อง (เป็นผู้ฝากเวร หรือผู้รับฝากเวร) เท่านั้น
+  if (currentRole !== "admin") {
+    const myId = currentStaffProfile && currentStaffProfile.id;
+    if (!myId) { alert("ไม่พบข้อมูลพนักงานที่ผูกกับบัญชีนี้ กรุณาติดต่อแอดมิน"); return; }
+    covers = covers.filter((r) => r.fromStaffId === myId || r.toStaffId === myId);
+  }
+  covers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if (!covers.length) { alert('ยังไม่มีคำขอ "ฝากเวร" (ขอให้อยู่แทน) ที่เกี่ยวข้องกับคุณในระบบ'); return; }
 
   const ov = document.createElement("div");
   ov.className = "modal-overlay"; ov.id = "memoBuilderModal"; ov.style.zIndex = "110";
   ov.innerHTML = `<div class="modal-box" style="max-width:640px;">
     <h3>📄 ออกหนังสือขออนุมัติลาเวร/แทนเวร (Standby)</h3>
-    <p class="auth-sub" style="margin:0 0 10px;">เลือกคำขอ "ฝากเวร" ที่จะรวมลงหนังสือฉบับนี้ (เช่น เลือก 2 รายการ กรณีสลับกันไปมาคนละวัน)</p>
+    <p class="auth-sub" style="margin:0 0 10px;">เลือกคำขอ "ฝากเวร" ที่จะรวมลงหนังสือฉบับนี้ (เช่น เลือก 2 รายการ กรณีสลับกันไปมาคนละวัน) ${currentRole !== "admin" ? "— แสดงเฉพาะคำขอที่คุณเกี่ยวข้อง" : ""}</p>
     <div id="memoReqList" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:12px;">
       ${covers.map((r) => {
         const fromSt = staffMap.get(r.fromStaffId), toSt = staffMap.get(r.toStaffId);
@@ -1231,7 +1241,9 @@ async function openMemoBuilder() {
         return `<label style="display:block;padding:4px 0;"><input type="checkbox" class="memo-req-cb" data-id="${r.id}" style="width:auto;margin-right:6px;">${label}</label>`;
       }).join("")}
     </div>
-    <div class="field"><label>ผู้ขอ (ผู้ลงนามส่งเรื่อง)</label><select id="memoSignerSelect"><option value="">-- เลือกคำขอก่อน --</option></select></div>
+    <div class="field"><label>ผู้ลงนาม (ผู้ฝากเวร + ผู้รับฝากเวร ทุกคนที่เกี่ยวข้องในคำขอที่เลือก — เซ็นรับทราบด้วยกันทุกคน)</label>
+      <div id="memoSignersPreview" class="auth-sub">-- เลือกคำขอก่อน --</div>
+    </div>
     <div class="row-flex">
       <div class="field grow"><label>เลขที่หนังสือ</label><input type="text" id="memoDocNo" placeholder="เช่น ต.3กฟส.เบตง(ปบ.)488/2569"></div>
       <div class="field grow"><label>วันที่ออกหนังสือ</label><input type="date" id="memoDocDate"></div>
@@ -1249,20 +1261,17 @@ async function openMemoBuilder() {
   document.getElementById("memoCancelBtn").onclick = close;
 
   const getSelected = () => [...ov.querySelectorAll(".memo-req-cb:checked")].map((cb) => covers.find((r) => r.id === cb.dataset.id)).filter(Boolean);
+  // ผู้ลงนาม = พนักงานทุกคนที่ปรากฏในคำขอที่เลือก ไม่ว่าจะเป็นฝ่ายฝากเวร (from) หรือฝ่ายรับฝากเวร (to) — ต้องเซ็นรับทราบทุกคน
+  const getSigners = (selected) => {
+    const ids = [...new Set(selected.flatMap((r) => [r.fromStaffId, r.toStaffId]))];
+    return ids.map((id) => staffMap.get(id)).filter(Boolean);
+  };
   const refreshDerived = async () => {
     const selected = getSelected();
-    const signerSel = document.getElementById("memoSignerSelect");
-    const prevSigner = signerSel.value;
-    if (!selected.length) {
-      signerSel.innerHTML = `<option value="">-- เลือกคำขอก่อน --</option>`;
-      return;
-    }
-    const signerIds = [...new Set(selected.map((r) => r.fromStaffId))];
-    signerSel.innerHTML = signerIds.map((id) => {
-      const st = staffMap.get(id);
-      return `<option value="${id}">${escapeHtml(st ? st.name : "?")}</option>`;
-    }).join("");
-    signerSel.value = signerIds.includes(prevSigner) ? prevSigner : signerIds[0];
+    const previewEl = document.getElementById("memoSignersPreview");
+    if (!selected.length) { previewEl.textContent = "-- เลือกคำขอก่อน --"; return; }
+    const signers = getSigners(selected);
+    previewEl.textContent = signers.map((st) => st.name).join(", ");
     const tpl = await getMemoSettings();
     const { subject, body } = buildMemoTexts(selected, staffMap, tpl);
     document.getElementById("memoSubject").value = subject;
@@ -1273,16 +1282,14 @@ async function openMemoBuilder() {
   document.getElementById("memoPrintBtn").onclick = async () => {
     const selected = getSelected();
     if (!selected.length) { alert('กรุณาเลือกคำขอ "ฝากเวร" อย่างน้อย 1 รายการ'); return; }
-    const signerId = document.getElementById("memoSignerSelect").value;
-    if (!signerId) { alert("กรุณาเลือกผู้ขอ (ผู้ลงนามส่งเรื่อง)"); return; }
-    const signerStaff = staffMap.get(signerId) || {};
+    const signers = getSigners(selected);
     const docNo = document.getElementById("memoDocNo").value.trim();
     const docDateIso = document.getElementById("memoDocDate").value;
     if (!docNo) { if (!confirm("ยังไม่ได้กรอกเลขที่หนังสือ ดำเนินการต่อหรือไม่?")) return; }
     const subject = document.getElementById("memoSubject").value.trim();
     const bodyText = document.getElementById("memoBody").value.trim();
     const tpl = await getMemoSettings();
-    const html = buildMemoPrintPage(selected, staffMap, signerStaff, docNo, memoFullDateFromISO(docDateIso), subject, bodyText, tpl);
+    const html = buildMemoPrintPage(selected, staffMap, signers, docNo, memoFullDateFromISO(docDateIso), subject, bodyText, tpl);
     document.getElementById("printFormArea").innerHTML = html;
     document.body.classList.add("printing-form");
     close();
