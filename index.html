@@ -931,8 +931,8 @@ body.printing-form #printFormArea{display:block;}
         <button class="tab-btn staff-only" data-swap-tab="send">ส่งคำขอ</button>
         <button class="tab-btn staff-only" data-swap-tab="incoming">รอฉันตอบ<span class="nav-badge" id="swapIncomingBadge"></span></button>
         <button class="tab-btn staff-only" data-swap-tab="mine">คำขอของฉัน</button>
-        <button class="tab-btn admin-only" data-swap-tab="approve">รออนุมัติ<span class="nav-badge" id="swapApproveBadge"></span></button>
-        <button class="tab-btn admin-only" data-swap-tab="all">คำขอทั้งหมด</button>
+        <button class="tab-btn swap-approver-only" data-swap-tab="approve">รออนุมัติ<span class="nav-badge" id="swapApproveBadge"></span></button>
+        <button class="tab-btn swap-approver-only" data-swap-tab="all">คำขอทั้งหมด</button>
       </div>
 
       <div class="swap-panel" data-swap-panel="send">
@@ -969,13 +969,13 @@ body.printing-form #printFormArea{display:block;}
       </div>
 
       <div class="swap-panel" data-swap-panel="approve">
-        <div class="panel admin-only">
+        <div class="panel swap-approver-only">
           <div id="swapAdminBox" class="empty-hint">กำลังโหลด...</div>
         </div>
       </div>
 
       <div class="swap-panel" data-swap-panel="all">
-        <div class="panel admin-only">
+        <div class="panel swap-approver-only">
           <div id="swapAdminAllBox" class="empty-hint">กำลังโหลด...</div>
         </div>
       </div>
@@ -1471,6 +1471,8 @@ function activeShiftIndexesForDay(group, dateObj, isHoliday) {
 let currentRole = null;
 let currentUid = null;
 let currentStaffProfile = null;
+let currentCanApproveSwap = false; // สิทธิ์ที่แอดมินมอบหมายให้พนักงานคนใดคนหนึ่งอนุมัติแลกเวร/อัปเดตตารางได้ โดยไม่ต้องเป็นแอดมินเต็มรูปแบบ
+function isSwapApprover() { return currentRole === "admin" || currentCanApproveSwap === true; }
 let allGroups = [];
 let holidaysMap = {};
 let activeStaffGroupId = null;
@@ -1810,7 +1812,7 @@ function switchView(name) {
   if (name === "holidays") renderHolidayList();
   if (name === "myschedule") renderMySchedule();
   if (name === "swap") {
-    if (!swapActiveTab) switchSwapTab(currentRole === "admin" ? "approve" : "send");
+    if (!swapActiveTab) switchSwapTab(isSwapApprover() ? "approve" : "send");
     renderSwapView();
   }
   if (name === "staff") { renderOverview(); renderUsersPanel(); }
@@ -1849,6 +1851,7 @@ async function handleAuthUser(user) {
     return;
   }
   currentRole = userDoc.data().role;
+  currentCanApproveSwap = userDoc.data().canApproveSwap === true;
   currentUid = user.uid;
 
   document.getElementById("authScreen").classList.add("hidden");
@@ -1881,6 +1884,7 @@ async function handleAuthUser(user) {
   document.querySelectorAll(".admin-only").forEach((el) => el.style.display = currentRole === "admin" ? "" : "none");
   document.querySelectorAll(".staff-only").forEach((el) => el.style.display = (currentRole === "staff" || isStaffToo) ? "" : "none");
   document.querySelectorAll(".comp-admin-only").forEach((el) => el.style.display = (currentRole === "admin" || currentRole === "payroll") ? "" : "none");
+  document.querySelectorAll(".swap-approver-only").forEach((el) => el.style.display = isSwapApprover() ? "" : "none");
   renderAdminLinkBox(currentRole === "admin" && !isStaffToo);
   if (currentRole === "admin") refreshUserApprovalBadge();
 
@@ -1948,11 +1952,21 @@ async function renderUsersPanel() {
       </div>`).join("");
   }
   html += `<h4 style="margin:${pending.length ? "14px" : "0"} 0 8px;">ผู้ใช้ทั้งหมด (${others.length})</h4>` + others.map((u) => `
-    <div class="row-flex" style="align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);">
+    <div class="row-flex" style="align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;">
       <div>${who(u)}</div>
-      <select class="user-role-select" data-uid="${u.uid}" style="width:auto;" ${u.uid === currentUid ? 'disabled title="เปลี่ยนสิทธิ์ของตัวเองไม่ได้"' : ""}>
-        ${["admin", "payroll", "staff", "rejected"].map((r) => `<option value="${r}" ${u.role === r ? "selected" : ""}>${ROLE_LABELS[r]}</option>`).join("")}
-      </select>
+      <span class="row-flex" style="width:auto;gap:10px;align-items:center;">
+        ${u.role === "admin"
+          ? `<span class="auth-sub" title="แอดมินอนุมัติแลกเวรได้อยู่แล้วโดยไม่ต้องมอบหมาย">อนุมัติแลกเวรได้ (แอดมิน)</span>`
+          : u.role === "staff" || u.role === "payroll"
+            ? `<label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;">
+                <input type="checkbox" class="user-swapapprover-cb" data-uid="${u.uid}" ${u.canApproveSwap ? "checked" : ""} style="width:auto;">
+                มอบสิทธิ์อนุมัติแลกเวร
+              </label>`
+            : ""}
+        <select class="user-role-select" data-uid="${u.uid}" style="width:auto;" ${u.uid === currentUid ? 'disabled title="เปลี่ยนสิทธิ์ของตัวเองไม่ได้"' : ""}>
+          ${["admin", "payroll", "staff", "rejected"].map((r) => `<option value="${r}" ${u.role === r ? "selected" : ""}>${ROLE_LABELS[r]}</option>`).join("")}
+        </select>
+      </span>
     </div>`).join("");
   box.innerHTML = `<div style="text-align:left;">${html}</div>`;
   box.querySelectorAll(".user-act").forEach((b) => {
@@ -1973,6 +1987,18 @@ async function renderUsersPanel() {
       try { await updateDoc(doc(db, "users", u.uid), { role: sel.value }); }
       catch (e) { alert("บันทึกไม่สำเร็จ: " + friendlyError(e)); }
       renderUsersPanel(); refreshUserApprovalBadge();
+    };
+  });
+  // มอบ/ถอนสิทธิ์ "อนุมัติแลกเวร" ให้ใครก็ได้ที่ไม่ใช่แอดมิน (แอดมินมีสิทธิ์นี้อยู่แล้วโดยธรรมชาติ) — คนที่ได้รับจะเห็นแท็บ "รออนุมัติ"/"คำขอทั้งหมด" และกดอนุมัติ/อัปเดตตารางเวรได้เหมือนแอดมิน เฉพาะเรื่องแลกเวรเท่านั้น
+  box.querySelectorAll(".user-swapapprover-cb").forEach((cb) => {
+    cb.onchange = async () => {
+      const u = users.find((x) => x.uid === cb.dataset.uid);
+      const checked = cb.checked;
+      if (!confirm(checked
+        ? `มอบสิทธิ์อนุมัติแลกเวรให้ ${nameOf(u) || u.email} ?\n\nคนนี้จะอนุมัติ/ไม่อนุมัติคำขอแลกเวรของทุกคน และทำให้ตารางเวรอัปเดตได้ทันที (เหมือนแอดมิน แต่เฉพาะเรื่องแลกเวร)`
+        : `ถอนสิทธิ์อนุมัติแลกเวรของ ${nameOf(u) || u.email} ?`)) { cb.checked = !checked; return; }
+      try { await updateDoc(doc(db, "users", u.uid), { canApproveSwap: checked }); u.canApproveSwap = checked; }
+      catch (e) { alert("บันทึกไม่สำเร็จ: " + friendlyError(e)); cb.checked = !checked; }
     };
   });
 }
@@ -4268,7 +4294,7 @@ async function refreshSwapBadge() {
   try {
     const list = await getAllSwapRequests();
     let n = 0;
-    if (currentRole === "admin") n += list.filter((r) => r.status === "accepted").length;
+    if (isSwapApprover()) n += list.filter((r) => r.status === "accepted").length;
     if (currentStaffProfile) n += list.filter((r) => r.status === "pending" && r.toStaffId === currentStaffProfile.id).length;
     badge.textContent = n ? String(n) : "";
   } catch (e) { badge.textContent = ""; }
@@ -4308,7 +4334,7 @@ function bindSwapActions(box) {
         if (act === "deny") {
           const note = prompt("เหตุผลที่ไม่อนุมัติ (ไม่บังคับ)", "");
           if (note === null) { btn.disabled = false; return; }
-          await updateDoc(doc(db, "swapRequests", id), { status: "denied", decidedAt: Date.now(), decidedBy: auth.currentUser.email, note: note ? "แอดมิน: " + note : "" });
+          await updateDoc(doc(db, "swapRequests", id), { status: "denied", decidedAt: Date.now(), decidedBy: auth.currentUser.email, note: note ? "ผู้อนุมัติ: " + note : "" });
         }
         if (act === "approve") await approveSwap(id);
       } catch (e) { alert("ทำรายการไม่สำเร็จ: " + friendlyError(e)); }
@@ -4324,7 +4350,7 @@ let swapFormStaff = [];
 async function renderSwapView() {
   if (!allGroups.length) allGroups = await getGroups();
   const all = await getAllSwapRequests();
-  if (currentRole === "admin") {
+  if (isSwapApprover()) {
     const waiting = all.filter((r) => r.status === "accepted");
     const adminBox = document.getElementById("swapAdminBox");
     adminBox.className = waiting.length ? "" : "empty-hint";
