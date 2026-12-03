@@ -106,6 +106,8 @@ html{-webkit-tap-highlight-color:transparent;}
 .sidebar-foot{margin-top:auto;padding:16px 20px 0;border-top:1px solid rgba(255,255,255,.12);}
 .who{font-size:12px;color:#B9C7C3;margin-bottom:10px;}
 .main{flex:1;padding:32px 36px;width:100%;}
+/* แตะปุ่ม/เมนูแล้วตอบสนองทันที (ไม่รอเช็กดับเบิลแทป) */
+button,a,.nav-item,.group-tab,.tab-btn,summary,label,input,select{touch-action:manipulation;}
 .view{display:none;}
 .view.active{display:block;}
 .page-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
@@ -1002,13 +1004,22 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc as _setDoc, updateDoc as _updateDoc, deleteDoc as _deleteDoc, addDoc as _addDoc,
-  collection, getDocs, query, where, orderBy, writeBatch as _writeBatch, runTransaction as _runTransaction
+  collection, getDocs, query, where, orderBy, documentId, writeBatch as _writeBatch, runTransaction as _runTransaction
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 
 // ---- แคชการอ่านระยะสั้น (ล้างทุกครั้งที่มีการเขียนข้อมูล) ----
-const CACHE_TTL = 20000;
+// 60 วินาที: กดสลับเมนูไปมาได้ทันทีโดยไม่ต้องรอโหลดจากเซิร์ฟเวอร์ใหม่ทุกครั้ง
+// (การแก้ไขของเครื่องนี้ล้างแคชทันทีอยู่แล้ว ส่วนการแก้ไขจากเครื่องอื่นจะเห็นภายในไม่เกิน 1 นาที หรือทันทีเมื่อสลับกลับเข้าแอป)
+const CACHE_TTL = 60000;
 const _cache = new Map();
 function clearCache() { _cache.clear(); }
+// ออกจากแอป (สลับไปแอปอื่น/ล็อกจอ) นานเกิน 30 วินาทีแล้วกลับมา → ล้างแคช ให้เห็นข้อมูลล่าสุดเสมอ
+let _hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { _hiddenAt = Date.now(); return; }
+  if (_hiddenAt && Date.now() - _hiddenAt > 30000) clearCache();
+  _hiddenAt = 0;
+});
 function memo(key, fn) {
   const hit = _cache.get(key);
   if (hit && Date.now() - hit.t < CACHE_TTL) return hit.p.then((v) => structuredClone(v));
@@ -1501,10 +1512,10 @@ async function _getGroups() {
   const snap = await getDocs(query(collection(db, "groups"), orderBy("order", "asc")));
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
-async function getStaffByGroup(groupId) { return memo("staffg:" + groupId, () => _getStaffByGroup(groupId)); }
-async function _getStaffByGroup(groupId) {
-  const snap = await getDocs(query(collection(db, "staff"), where("groupId", "==", groupId)));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+// ดึงพนักงานทั้งหมดครั้งเดียว (1 query) แล้วกรองตามกลุ่มในเครื่อง — แทนการ query แยกทีละกลุ่ม (เดิม 5 กลุ่ม = 5 ครั้ง)
+async function getStaffByGroup(groupId) {
+  const all = await getAllStaff();
+  return all.filter((s) => s.groupId === groupId).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 async function addStaff(groupId, name, empId, nickname, position, department) {
   const existing = await getStaffByGroup(groupId);
@@ -1677,8 +1688,8 @@ async function snapshotOriginalsForMonth(yyyyMm, reason) {
 }
 async function monthHasOriginal(yyyyMm) {
   if (!allGroups.length) allGroups = await getGroups();
-  for (const g of allGroups) { if (await loadOriginalSchedule(g.id, yyyyMm)) return true; }
-  return false;
+  const list = await Promise.all(allGroups.map((g) => loadOriginalSchedule(g.id, yyyyMm)));
+  return list.some(Boolean);
 }
 // หาพนักงานที่ไม่ได้อยู่ในชุดนี้ แต่มีชื่อในตาราง (มาจากการแลกเวรข้ามชุด) เพื่อเพิ่มเป็นคอลัมน์ต่อท้าย
 function findGuestStaff(staffList, allStaffList, ...assignmentMaps) {
@@ -1800,7 +1811,14 @@ document.getElementById("logoutBtn").onclick = () => signOut(auth);
 // ==========================================================================
 // 7) การนำทางในแอป
 // ==========================================================================
-document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => { switchView(item.dataset.view); closeMobileSidebar(); }));
+// ปิดเมนูข้าง (มือถือ) ก่อน แล้วค่อยสลับหน้า — ให้จอตอบสนองทันทีที่แตะ
+document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => { closeMobileSidebar(); switchView(item.dataset.view); }));
+// รอให้เบราว์เซอร์วาดหน้าจอที่สลับแล้วก่อน 1 เฟรม ค่อยเริ่มงานโหลด/สร้างเนื้อหา (จอไม่ค้างตอนกดเมนู)
+function afterPaint(fn) {
+  if (document.hidden || typeof requestAnimationFrame !== "function") { setTimeout(fn, 0); return; }
+  requestAnimationFrame(() => setTimeout(fn, 0));
+}
+let currentViewName = null;
 function openMobileSidebar() { document.querySelector(".sidebar").classList.add("open"); document.getElementById("sidebarBackdrop").classList.add("show"); }
 function closeMobileSidebar() { document.querySelector(".sidebar").classList.remove("open"); document.getElementById("sidebarBackdrop").classList.remove("show"); }
 document.getElementById("mobileMenuBtn").onclick = openMobileSidebar;
@@ -1808,6 +1826,15 @@ document.getElementById("sidebarBackdrop").onclick = closeMobileSidebar;
 function switchView(name) {
   document.querySelectorAll(".nav-item").forEach((i) => i.classList.toggle("active", i.dataset.view === name));
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
+  // เปลี่ยนเมนูแล้วเลื่อนกลับขึ้นบนสุด (เดิมค้างตำแหน่งเลื่อนของหน้าก่อน ทำให้ดูเหมือนจอว่าง/ค้าง)
+  if (currentViewName !== name) {
+    currentViewName = name;
+    try { window.scrollTo(0, 0); const mainEl = document.querySelector(".main"); if (mainEl) mainEl.scrollTop = 0; } catch (e) {}
+  }
+  afterPaint(() => renderViewContent(name));
+}
+function renderViewContent(name) {
+  if (currentViewName !== name) return; // ผู้ใช้กดไปเมนูอื่นแล้วก่อนเริ่มโหลด — ข้ามไป ไม่ต้องทำงานเปล่า
   if (name === "calendar") { renderCalendar(); renderSwapHistory(); }
   if (name === "holidays") renderHolidayList();
   if (name === "myschedule") renderMySchedule();
@@ -1815,9 +1842,17 @@ function switchView(name) {
     if (!swapActiveTab) switchSwapTab(isSwapApprover() ? "approve" : "send");
     renderSwapView();
   }
-  if (name === "staff") { renderOverview(); renderUsersPanel(); }
+  if (name === "staff") {
+    renderOverview(); renderUsersPanel();
+    // เปิดหน้านี้ครั้งแรก (lazy) ค่อยสร้างตารางพนักงานของกลุ่มแรก แทนที่จะสร้างค้างไว้ตั้งแต่ตอนล็อกอิน
+    if (!activeStaffGroupId && allGroups.length) onStaffTabSelect(allGroups[0].id);
+  }
   if (name === "comp") renderComp();
-  if (name === "schedule" && typeof refreshSkipUI === "function") refreshSkipUI();
+  if (name === "schedule") {
+    // เปิดหน้า "จัดตารางเวร" ครั้งแรก (lazy) ค่อยสร้างตารางเวรของกลุ่มแรก (ตารางนี้ใหญ่มาก สร้างค้างไว้ตั้งแต่ล็อกอินทำให้ DOM หนักโดยไม่จำเป็น)
+    if (!activeScheduleGroupId && allGroups.length) onScheduleTabSelect(allGroups[0].id);
+    else if (typeof refreshSkipUI === "function") refreshSkipUI();
+  }
   if (currentRole) refreshSwapBadge();
 }
 
@@ -1836,6 +1871,7 @@ document.querySelectorAll("#swapTabs .tab-btn").forEach((b) => b.addEventListene
 onAuthStateChanged(auth, (user) => { if (!registrationInProgress) handleAuthUser(user); });
 async function handleAuthUser(user) {
   clearCache();
+  closeMobileSidebar(); // ออกจากระบบจากเมนูข้างบนมือถือ → ปิดเมนูไว้ ไม่ให้ค้างบังปุ่มหลังล็อกอินใหม่
   if (!user) {
     document.getElementById("authScreen").classList.remove("hidden");
     document.getElementById("appScreen").classList.add("hidden");
@@ -1857,16 +1893,19 @@ async function handleAuthUser(user) {
   document.getElementById("authScreen").classList.add("hidden");
   document.getElementById("appScreen").classList.remove("hidden");
 
-  if (currentRole === "admin") await ensureDefaultGroups();
-  allGroups = await getGroups();
+  // โหลดกลุ่ม + รายชื่อพนักงานทั้งหมดพร้อมกัน (เดิมโหลดต่อคิวทีละกลุ่ม ทำให้ล็อกอินช้าบนเน็ตมือถือ)
+  const [groupsLoaded, staffAll] = await Promise.all([getGroups(), getAllStaff()]);
+  allGroups = groupsLoaded;
+  if (currentRole === "admin" && !allGroups.length) { await ensureDefaultGroups(); allGroups = await getGroups(); }
 
   // หาข้อมูลพนักงานที่ผูกกับบัญชีนี้ — ทั้งพนักงานและแอดมิน (แอดมินที่อยู่เวรด้วยจะได้เมนูพนักงานเพิ่ม)
   currentStaffProfile = null;
   const empId = userDoc.data().empId;
   if (empId) {
+    // คงลำดับการค้นหาตามลำดับกลุ่มเหมือนเดิม (ถ้ารหัสซ้ำหลายกลุ่ม ใช้กลุ่มแรกตามลำดับ)
     for (const g of allGroups) {
-      const list = await getStaffByGroup(g.id);
-      const found = list.find((s) => s.empId != null && String(s.empId).trim() === String(empId).trim());
+      const found = staffAll.filter((s) => s.groupId === g.id).sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .find((s) => s.empId != null && String(s.empId).trim() === String(empId).trim());
       if (found) { currentStaffProfile = { ...found, groupName: g.name }; break; }
     }
   }
@@ -1888,18 +1927,27 @@ async function handleAuthUser(user) {
   renderAdminLinkBox(currentRole === "admin" && !isStaffToo);
   if (currentRole === "admin") refreshUserApprovalBadge();
 
-  switchView("calendar");
-
   buildGroupTabs("staffGroupTabs", onStaffTabSelect);
   buildGroupTabs("scheduleGroupTabs", onScheduleTabSelect);
+  // รีเซ็ตกลุ่มที่เลือกไว้ (เช่น ออกจากระบบแล้วล็อกอินใหม่) ให้ตรงกับแท็บแรกที่ไฮไลต์ — เนื้อหาจะสร้างใหม่ตอนเปิดหน้านั้นจริง
+  activeStaffGroupId = null; activeScheduleGroupId = null;
+  // ล้างตารางที่ค้างจากบัญชีก่อนหน้า (ออกจากระบบแล้วล็อกอินบัญชีอื่น) ไม่ให้กินหน่วยความจำ/แสดงข้อมูลเก่า
+  document.getElementById("scheduleGrid").className = "empty-hint";
+  document.getElementById("scheduleGrid").innerHTML = "เลือกกลุ่มและเดือน แล้วกดสุ่มหมุนเวร";
+  document.getElementById("staffListBox").innerHTML = "";
   document.getElementById("holidayYearInput").value = new Date().getFullYear() + 543;
   document.getElementById("scheduleMonthInput").value = currentYyyyMm();
   document.getElementById("myScheduleMonthInput").value = currentYyyyMm();
   document.getElementById("calendarMonthInput").value = currentYyyyMm();
   document.getElementById("compMonthInput").value = currentYyyyMm();
-  if (currentRole === "admin" || currentRole === "payroll") await populateCompSettingsForm();
-  if (currentRole === "admin") await populatePrintSettingsForm();
-  if (currentRole === "admin") await populateMemoSettingsForm();
+
+  switchView("calendar");
+
+  // ฟอร์มตั้งค่าต่างๆ (อยู่ในหน้าที่ยังไม่ได้เปิด) โหลดพร้อมกันเบื้องหลัง ไม่ต้องรอทีละอัน
+  const settingsJobs = [];
+  if (currentRole === "admin" || currentRole === "payroll") settingsJobs.push(populateCompSettingsForm());
+  if (currentRole === "admin") settingsJobs.push(populatePrintSettingsForm(), populateMemoSettingsForm());
+  await Promise.all(settingsJobs.map((p) => p.catch((e) => console.warn(e))));
   refreshSwapBadge();
   initGcalUi();
 }
@@ -2074,6 +2122,9 @@ async function renderOverview() {
 // 10) จัดการพนักงาน
 // ==========================================================================
 function buildGroupTabs(containerId, onSelect) {
+  // หมายเหตุ: ไม่เรียก onSelect(กลุ่มแรก) ที่นี่ทันทีอีกต่อไป (เดิมเรียกทุกครั้งหลังล็อกอิน แม้ยังไม่ได้เปิดหน้า
+  // "จัดการพนักงาน"/"จัดตารางเวร" เลย ทำให้ตารางขนาดใหญ่ถูกสร้างค้างไว้ใน DOM โดยไม่จำเป็น เป็นสาเหตุหลักที่ทำให้
+  // มือถือ (โดยเฉพาะรุ่นที่ซีพียูไม่แรง) อืด/เลื่อนจอกระตุกหลังล็อกอิน) — ผู้เรียกจะเป็นคนสั่ง onSelect เองตอนเปิดหน้านั้นจริงๆ (lazy)
   const box = document.getElementById(containerId);
   box.innerHTML = "";
   allGroups.forEach((g, i) => {
@@ -2083,7 +2134,6 @@ function buildGroupTabs(containerId, onSelect) {
     btn.onclick = () => { box.querySelectorAll(".group-tab").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); onSelect(g.id); };
     box.appendChild(btn);
   });
-  if (allGroups.length) onSelect(allGroups[0].id);
 }
 function onStaffTabSelect(groupId) {
   activeStaffGroupId = groupId;
@@ -2438,8 +2488,8 @@ async function renderOriginalStatus() {
   const yyyyMm = document.getElementById("scheduleMonthInput").value || currentYyyyMm();
   if (!allGroups.length) allGroups = await getGroups();
   let latest = null;
-  for (const g of allGroups) {
-    const o = await loadOriginalSchedule(g.id, yyyyMm);
+  const origs = await Promise.all(allGroups.map((g) => loadOriginalSchedule(g.id, yyyyMm)));
+  for (const o of origs) {
     if (o && (!latest || o.lockedAt > latest.lockedAt)) latest = o;
   }
   if (!latest) {
@@ -3462,11 +3512,37 @@ async function getAllDutyStaffWithGroup() {
   const lists = await Promise.all(dutyGroups.map(async (g) => (await getStaffByGroup(g.id)).map((s) => ({ ...s, groupId: g.id, groupName: g.name }))));
   return lists.flat();
 }
+// โหลดเอกสาร compAdjust ของหลายคนในเดือนเดียวกัน ด้วย query "documentId in [...]" ครั้งละ 30 รหัส
+// (เดิม getDoc ทีละคน ทีละฟังก์ชัน → เปิดหน้าค่าตอบแทนทีหนึ่งอ่าน Firestore ได้หลายร้อยครั้ง ช้ามากบนมือถือ)
+// คืนค่า { staffId: data } เฉพาะคนที่มีเอกสาร
+async function getCompAdjustDocs(staffIds, yyyyMm) {
+  const ids = [...new Set(staffIds)].sort();
+  if (!ids.length) return {};
+  return memo("ca:" + yyyyMm + ":" + ids.join(","), async () => {
+    const out = {};
+    const chunks = [];
+    for (let i = 0; i < ids.length; i += 30) chunks.push(ids.slice(i, i + 30));
+    await Promise.all(chunks.map(async (chunk) => {
+      const want = new Map(chunk.map((id) => [`${id}_${yyyyMm}`, id]));
+      try {
+        const snap = await getDocs(query(collection(db, "compAdjust"), where(documentId(), "in", [...want.keys()])));
+        snap.docs.forEach((d) => { if (want.has(d.id)) out[want.get(d.id)] = d.data(); });
+      } catch (e) {
+        // สำรอง: ถ้า query ไม่ได้ (เช่น เครือข่าย/สิทธิ์) อ่านทีละเอกสารแบบเดิม
+        await Promise.all(chunk.map(async (id) => {
+          try { const s = await getDoc(doc(db, "compAdjust", `${id}_${yyyyMm}`)); if (s.exists()) out[id] = s.data(); } catch (e2) {}
+        }));
+      }
+    }));
+    return out;
+  });
+}
+async function getCompOverrides(staffIds, yyyyMm) {
+  const docs = await getCompAdjustDocs(staffIds, yyyyMm);
+  return staffIds.map((id) => (docs[id] && docs[id].overrideShifts != null ? docs[id].overrideShifts : null));
+}
 async function getCompOverride(staffId, yyyyMm) {
-  try {
-    const snap = await getDoc(doc(db, "compAdjust", `${staffId}_${yyyyMm}`));
-    return snap.exists() && snap.data().overrideShifts != null ? snap.data().overrideShifts : null;
-  } catch (e) { return null; }
+  return (await getCompOverrides([staffId], yyyyMm))[0];
 }
 async function setCompOverride(staffId, yyyyMm, value) {
   // ใช้ merge เพราะเอกสารเดียวกันเก็บ "วันอยู่เวรจริงที่แก้ไขเอง" (cellAdds/cellRemoves) ไว้ด้วย ห้ามลบ/เขียนทับทั้งเอกสาร
@@ -3477,11 +3553,11 @@ async function setCompOverride(staffId, yyyyMm, value) {
 // cellAdds = ช่องที่ "อยู่จริง" แต่ไม่มีในตาราง, cellRemoves = ช่องที่มีในตารางแต่ "ไม่ได้อยู่จริง" (key = "วัน_ช่วง" เช่น "8_1")
 async function loadCompCells(staffIds, yyyyMm) {
   const out = {};
-  await Promise.all(staffIds.map(async (id) => {
-    let d = {};
-    try { const snap = await getDoc(doc(db, "compAdjust", `${id}_${yyyyMm}`)); if (snap.exists()) d = snap.data(); } catch (e) {}
+  const docs = await getCompAdjustDocs(staffIds, yyyyMm);
+  staffIds.forEach((id) => {
+    const d = docs[id] || {};
     out[id] = { adds: new Set(d.cellAdds || []), removes: new Set(d.cellRemoves || []) };
-  }));
+  });
   return out;
 }
 async function saveCompCells(staffId, yyyyMm, adds, removes) {
@@ -3731,7 +3807,7 @@ async function openCompGridEditor(yyyyMm) {
   if (!staff.length) { alert("ยังไม่มีพนักงานในกลุ่มพนักงานอยู่เวร"); return; }
   const [{ assignByGroup, cells }, overrides] = await Promise.all([
     loadCompMonth(yyyyMm, staff.map((x) => x.id)),
-    Promise.all(staff.map((x) => getCompOverride(x.id, yyyyMm))),
+    getCompOverrides(staff.map((x) => x.id), yyyyMm),
   ]);
   const ovMap = {}; staff.forEach((x, i) => ovMap[x.id] = overrides[i]);
   const cloneCells = (c) => Object.fromEntries(Object.entries(c).map(([id, v]) => [id, { adds: new Set(v.adds), removes: new Set(v.removes) }]));
@@ -3978,7 +4054,7 @@ async function renderComp() {
     const cDays = daysInMonth(yyyyMm);
     const [monthData, overrides] = await Promise.all([
       loadCompMonth(yyyyMm, dutyStaff.map((s) => s.id)),
-      Promise.all(dutyStaff.map((s) => getCompOverride(s.id, yyyyMm))),
+      getCompOverrides(dutyStaff.map((s) => s.id), yyyyMm),
     ]);
     let grandTotal = 0;
     const rows = dutyStaff.map((s, i) => {
@@ -4066,7 +4142,7 @@ async function buildAndPrintCompForm() {
   if (!dutyStaff.length) { alert("ยังไม่มีพนักงานในกลุ่มพนักงานอยู่เวรเลย ไม่สามารถสร้างแบบฟอร์มได้"); return; }
   const [assignByGroup, overrideList, compCells] = await Promise.all([
     Promise.all(dutyGroups.map(async (g) => [g.id, (await loadSchedule(g.id, yyyyMm)) || {}])).then(Object.fromEntries),
-    Promise.all(dutyStaff.map((st) => getCompOverride(st.id, yyyyMm))),
+    getCompOverrides(dutyStaff.map((st) => st.id), yyyyMm),
     loadCompCells(dutyStaff.map((st) => st.id), yyyyMm),
   ]);
   const overrideMap = {}; dutyStaff.forEach((st, i) => overrideMap[st.id] = overrideList[i]);
@@ -4239,18 +4315,20 @@ function staffDisplayName(s) { return s.nickname ? `${s.name} (${s.nickname})` :
 async function getShiftsOfStaff(staffId, months) {
   if (!allGroups.length) allGroups = await getGroups();
   const result = [];
-  for (const yyyyMm of months) {
-    for (const g of allGroups) {
-      const a = await loadSchedule(g.id, yyyyMm);
-      if (!a) continue;
-      Object.entries(a).forEach(([day, slots]) => (slots || []).forEach((id, shift) => {
-        if (id === staffId) result.push({ groupId: g.id, groupName: g.name, yyyyMm, day: Number(day), shift });
-      }));
-    }
-  }
+  // โหลดตารางทุกกลุ่ม×ทุกเดือนพร้อมกัน (เดิมโหลดทีละตารางต่อคิว ทำให้หน้าแลกเวรช้ามากบนเน็ตมือถือ)
+  const jobs = months.flatMap((yyyyMm) => allGroups.map((g) => ({ yyyyMm, g })));
+  const scheds = await Promise.all(jobs.map(({ yyyyMm, g }) => loadSchedule(g.id, yyyyMm)));
+  jobs.forEach(({ yyyyMm, g }, i) => {
+    const a = scheds[i];
+    if (!a) return;
+    Object.entries(a).forEach(([day, slots]) => (slots || []).forEach((id, shift) => {
+      if (id === staffId) result.push({ groupId: g.id, groupName: g.name, yyyyMm, day: Number(day), shift });
+    }));
+  });
   return result.sort((p, q) => p.yyyyMm.localeCompare(q.yyyyMm) || p.day - q.day || p.shift - q.shift);
 }
-async function getAllSwapRequests() {
+async function getAllSwapRequests() { return memo("swapRequests", _getAllSwapRequests); }
+async function _getAllSwapRequests() {
   const snap = await getDocs(collection(db, "swapRequests"));
   return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
