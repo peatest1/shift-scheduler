@@ -1528,6 +1528,34 @@ async function _getAllStaff() {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 async function updateStaffField(staffId, field, value) { await updateDoc(doc(db, "staff", staffId), { [field]: value }); }
+// แก้รหัสพนักงาน: ตรวจรหัสซ้ำ แล้วแก้ทั้งรายชื่อพนักงาน และบัญชีผู้ใช้ที่ผูกอยู่ (users/{uid}.empId) พร้อมกันในครั้งเดียว
+// เพราะตอนล็อกอินระบบใช้รหัสในบัญชีผู้ใช้หาว่าเป็นพนักงานคนไหน ถ้าแก้ฝั่งเดียว คนนั้นจะหาตัวเองไม่เจอ
+async function changeStaffEmpId(st, newEmpId) {
+  if (!newEmpId) { alert("รหัสพนักงานต้องไม่ว่าง"); return false; }
+  const everyone = await getAllStaff();
+  const dup = everyone.find((x) => x.id !== st.id && x.empId != null && String(x.empId).trim() === newEmpId);
+  if (dup) {
+    const g = allGroups.find((x) => x.id === dup.groupId);
+    alert(`รหัสพนักงาน ${newEmpId} ซ้ำกับ ${dup.name}${g ? " (" + g.name + ")" : ""}${dup.deleted ? " ซึ่งถูกลบไปแล้ว" : ""}\nกรุณาตรวจสอบรหัสอีกครั้ง`);
+    return false;
+  }
+  const oldEmpId = String(st.empId ?? "").trim();
+  if (!confirm(`เปลี่ยนรหัสพนักงานของ ${st.name}\nจาก ${oldEmpId || "(ว่าง)"} เป็น ${newEmpId} ?` +
+      (st.linkedUid ? "\n\nคนนี้สมัครสมาชิกแล้ว ระบบจะแก้รหัสในบัญชีผู้ใช้ให้ตรงกันด้วย (ล็อกอินด้วยอีเมล/รหัสผ่านเดิมได้ตามปกติ)" : ""))) return false;
+  try {
+    let userExists = false;
+    if (st.linkedUid) { try { userExists = (await getDoc(doc(db, "users", st.linkedUid))).exists(); } catch (e) {} }
+    const batch = writeBatch(db);
+    batch.update(doc(db, "staff", st.id), { empId: newEmpId });
+    if (userExists) batch.update(doc(db, "users", st.linkedUid), { empId: newEmpId });
+    await batch.commit();
+    if (currentStaffProfile && currentStaffProfile.id === st.id) currentStaffProfile.empId = newEmpId;
+    return true;
+  } catch (e) {
+    alert("แก้รหัสพนักงานไม่สำเร็จ: " + friendlyError(e));
+    return false;
+  }
+}
 // "ลบ" พนักงาน = ลบแบบซ่อน (soft delete) ไม่ได้ลบข้อมูลจริงออกจาก Firestore เพราะชื่อนี้อาจยังถูกอ้างอิงอยู่ในตารางเวร/
 // ประวัติแลกเวร/ค่าตอบแทนเดือนก่อนๆ ถ้าลบจริงชื่อจะหายกลายเป็น "?" ในที่เหล่านั้น — ซ่อนไว้แทนเพื่อให้ชื่อยังแสดงถูกต้องเสมอ
 // แต่จะไม่โผล่เป็นตัวเลือกให้สุ่มเวร/แลกเวร/ฝากเวรให้ใหม่อีก (ดู filterActiveStaff)
@@ -2163,13 +2191,15 @@ async function renderStaffList() {
   // ตำแหน่ง + แผนก เก็บไว้กับพนักงานทุกคนทุกกลุ่ม (ไม่ใช่แค่ผู้ตรวจเวร) ใช้เป็นข้อมูลอ้างอิงดึงไปเขียนในหนังสือ (เช่น หนังสือขออนุมัติลาเวร/แทนเวร)
   const positionInput = (s, w) => `<input type="text" class="position-input" data-id="${s.id}" value="${escapeHtml(s.position || "")}" placeholder="ใส่ตำแหน่ง" style="width:${w};padding:4px 6px;border:1px solid var(--line);border-radius:2px;font-family:inherit;">`;
   const departmentInput = (s, w) => `<input type="text" class="department-input" data-id="${s.id}" value="${escapeHtml(s.department || "")}" placeholder="ใส่แผนก" style="width:${w};padding:4px 6px;border:1px solid var(--line);border-radius:2px;font-family:inherit;">`;
+  // รหัสพนักงาน: แก้ได้ (ถ้าผูกบัญชีแล้ว ระบบแก้รหัสในบัญชีผู้ใช้ให้ตรงกันด้วย ไม่ให้หลุดการเชื่อมตอนล็อกอิน)
+  const empIdInput = (s, w) => `<input type="text" inputmode="numeric" class="empid-input" data-id="${s.id}" value="${escapeHtml(String(s.empId ?? ""))}" placeholder="ใส่รหัสพนักงาน" style="width:${w};padding:4px 6px;border:1px solid var(--line);border-radius:2px;font-family:inherit;">`;
   if (!list.length) html += `<div class="empty-hint">ยังไม่มีพนักงานในกลุ่มนี้</div>`;
   else if (isMobileView()) {
     html = list.map((s, idx) => `<div class="m-card">
       <div class="m-card-head"><span class="m-idx">${idx + 1}</span><strong class="m-title" style="flex:1;">${nameInput(s, "100%")}</strong>${accountTag(s)}</div>
       ${insp ? "" : `<div class="m-row"><span class="m-label">จัดเวร</span>${rotToggle(s)}</div>`}
       ${insp ? "" : `<div class="m-row"><span class="m-label">ชื่อเล่น</span><input type="text" class="nickname-input m-input" data-id="${s.id}" value="${escapeHtml(s.nickname || "")}" placeholder="ใส่ชื่อเล่น"></div>
-      <div class="m-row"><span class="m-label">รหัสพนักงาน</span><span>${escapeHtml(String(s.empId ?? ""))}</span></div>`}
+      <div class="m-row"><span class="m-label">รหัสพนักงาน</span>${empIdInput(s, "100%").replace('class="empid-input"', 'class="empid-input m-input"')}</div>`}
       <div class="m-row"><span class="m-label">ตำแหน่ง</span>${positionInput(s, "100%").replace('class="position-input"', 'class="position-input m-input"')}</div>
       <div class="m-row"><span class="m-label">แผนก</span>${departmentInput(s, "100%").replace('class="department-input"', 'class="department-input m-input"')}</div>
       <div class="m-actions"><button class="mini-btn" data-act="up" data-id="${s.id}">▲ ขึ้น</button><button class="mini-btn" data-act="down" data-id="${s.id}">▼ ลง</button><button class="mini-btn mini-danger" data-act="del" data-id="${s.id}">ลบ</button></div>
@@ -2191,7 +2221,7 @@ async function renderStaffList() {
   list.forEach((s, idx) => {
     html += `<tr${s.noRotation ? ' style="background:#FFF8EC;"' : ""}><td>${idx + 1}</td><td class="name-cell">${nameInput(s, "190px")}</td>
       <td><input type="text" class="nickname-input" data-id="${s.id}" value="${s.nickname || ""}" placeholder="ใส่ชื่อเล่น" style="width:100px;padding:4px 6px;border:1px solid var(--line);border-radius:2px;font-family:inherit;"></td>
-      <td>${s.empId}</td>
+      <td>${empIdInput(s, "95px")}</td>
       <td>${positionInput(s, "120px")}</td>
       <td>${departmentInput(s, "140px")}</td>
       <td>${rotToggle(s)}</td>
@@ -2239,6 +2269,16 @@ async function renderStaffList() {
   });
   box.querySelectorAll(".position-input").forEach((inp) => {
     inp.onchange = async () => { await updateStaffField(inp.dataset.id, "position", inp.value.trim()); };
+  });
+  box.querySelectorAll(".empid-input").forEach((inp) => {
+    inp.onchange = async () => {
+      const st = fullList.find((x) => x.id === inp.dataset.id);
+      const oldVal = String(st.empId ?? "").trim();
+      const v = inp.value.trim();
+      if (v === oldVal) { inp.value = oldVal; return; }
+      const ok = await changeStaffEmpId(st, v);
+      if (ok) { st.empId = v; inp.value = v; } else inp.value = oldVal;
+    };
   });
   box.querySelectorAll(".department-input").forEach((inp) => {
     inp.onchange = async () => { await updateStaffField(inp.dataset.id, "department", inp.value.trim()); };
