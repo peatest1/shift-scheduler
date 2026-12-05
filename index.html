@@ -173,6 +173,69 @@ select.cell-select{font-family:inherit;font-size:12px;border:1px solid var(--lin
 .cal-holiday-name{font-size:13px;color:#7A4E10;text-align:center;padding:2px 3px 4px;font-weight:700;}
 .cal-swapped{color:#9A3412;text-decoration:underline dotted;text-underline-offset:3px;}
 .cal-swapped::after{content:"⇄";font-size:12px;margin-left:2px;vertical-align:super;}
+/* ---------- ปฏิทินเวรแบบตาราง: แถว วันที่/วันหยุด/ช่วง1/ช่วง2/ช่วง3 ของทั้งสัปดาห์ เส้นแบ่งตรงกัน ---------- */
+table.calt{width:100%;border-collapse:collapse;table-layout:fixed;}
+.calt th{background:var(--teal-900);color:#fff;padding:10px 4px;font-size:15px;font-weight:700;letter-spacing:.5px;text-align:center;}
+.calt td{border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;vertical-align:middle;padding:0 2px;}
+.calt tr.r-num td{border-top:2px solid #C9C1AE;padding:5px 5px 0;}
+.calt tr.r-s3 td{border-bottom:1px solid var(--line);}
+.calt-num{display:block;font-weight:800;font-size:18px;padding:4px 0;background:#EFEAE0;color:#101613;}
+.calt-num.sat{background:#CFE3F2;color:#0B3D39;}
+.calt-num.sun{background:#F3D2CB;color:#7A281A;}
+.calt td.hol{background:var(--amber-100);}
+.calt td.hol .calt-num{background:var(--amber-500);color:#fff;}
+.calt-num.today{outline:3px solid var(--teal-500);outline-offset:-3px;}
+.calt td.empty{background:#8C8C8C;border:1px solid #8C8C8C;}
+.calt tr.r-hol td{font-size:14px;font-weight:700;color:#7A4E10;line-height:1.2;padding:2px 3px 3px;vertical-align:top;}
+.calt tr.r-s td{font-size:14px;font-weight:700;color:#0C1210;white-space:nowrap;overflow:hidden;padding:5px 3px;}
+.calt tr.r-s2 td,.calt tr.r-s3 td{border-top:1px dashed #CFC8B6;}
+.calt tr.r-s td.empty,.calt tr.r-hol td.empty{border-top-color:#8C8C8C;border-top-style:solid;}
+.calt .cal-name{display:inline-block;}
+.calt .cal-name + .cal-name{margin-left:.3em;}
+.calt-dash{color:#8A8378;font-weight:400;}
+.calt .cal-swapped::after,.calt-list .cal-swapped::after{font-size:.75em;margin-left:1px;vertical-align:baseline;}
+/* ---------- ปฏิทินเวรแบบรายวัน (มือถือ) ---------- */
+table.calt-list{width:100%;border-collapse:collapse;table-layout:fixed;}
+.calt-list th{background:var(--teal-900);color:#fff;font-size:13px;padding:6px 2px;font-weight:700;text-align:center;}
+.calt-list th small{display:block;font-weight:400;font-size:11px;opacity:.85;}
+.calt-list th.d{width:60px;}
+.calt-list td{border-bottom:1px solid var(--line);padding:7px 3px;font-size:14px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;}
+.calt-list td + td{border-left:1px dashed #CFC8B6;}
+.calt-list td.d{padding:4px 2px;background:#EFEAE0;}
+.calt-list td.d b{display:block;font-size:17px;line-height:1.1;}
+.calt-list td.d small{display:block;font-size:11px;font-weight:600;color:#5c574c;}
+.calt-list tr.sat td.d{background:#CFE3F2;}
+.calt-list tr.sun td.d{background:#F3D2CB;}
+.calt-list tr.hol td{background:var(--amber-100);}
+.calt-list tr.hol td.d{background:var(--amber-500);color:#fff;}
+.calt-list tr.hol td.d small{color:#fff;}
+.calt-list tr.today td.d{outline:3px solid var(--teal-500);outline-offset:-3px;}
+.calt-list .holname{display:block;font-size:9.5px;font-weight:700;line-height:1.1;white-space:normal;}
+.calt-list tr.week-sep td{border-top:2px solid #C9C1AE;}
+.calt-list .cal-name + .cal-name{margin-left:.3em;}
+/* ปุ่มสลับมุมมอง: แสดงเฉพาะมือถือ */
+.cal-viewtoggle{display:none;align-items:center;gap:6px;margin-top:10px;}
+.cal-viewtoggle-label{font-size:13.5px;color:var(--ink-soft);margin-right:2px;}
+.cal-view-btn{flex:1;padding:8px 6px;border:1.5px solid var(--teal-700);background:#fff;color:var(--teal-700);font-family:inherit;font-size:14px;font-weight:600;border-radius:20px;cursor:pointer;}
+.cal-view-btn.active{background:var(--teal-700);color:#fff;}
+@media (max-width:860px){
+  .cal-viewtoggle{display:flex;}
+  .calt th{font-size:10.5px;padding:6px 1px;letter-spacing:0;}
+  .calt tr.r-num td{padding:2px 1px 0;}
+  .calt-num{font-size:12.5px;padding:2px 0;}
+  .calt-num.today{outline-width:2px;outline-offset:-2px;}
+  .calt tr.r-hol td{font-size:11px;line-height:1.15;padding:1px 1px 2px;overflow-wrap:anywhere;}
+  .calt tr.r-s td{font-size:11px;padding:3px 1px;}
+  .calt .cal-name.cal-me{padding:0 2px;border-radius:2px;}
+}
+@media print{
+  .cal-viewtoggle{display:none !important;}
+  .calt tr.r-s td{font-size:10.5px !important;padding:1.5px 2px;line-height:1.3;}
+  .calt th{font-size:11px;padding:4px 2px;}
+  .calt tr.r-num td{padding:2px 3px 0;}
+  .calt-num{font-size:13px;padding:1px 0;}
+  .calt tr.r-hol td{font-size:10.5px !important;padding:0 2px 1px;line-height:1.1;}
+}
 
 /* ---------- swap requests ---------- */
 .nav-badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--amber-500);color:#fff;font-size:11px;font-weight:700;text-align:center;line-height:18px;}
@@ -612,6 +675,11 @@ body.printing-form #printFormArea{display:block;}
         <label class="field admin-only" id="calNoHighlightField" style="display:flex;align-items:center;gap:8px;flex-direction:row;margin-top:10px;">
           <input type="checkbox" id="calNoHighlightMe" style="width:auto;"> ไม่ไฮไลท์ชื่อฉัน (สำหรับพิมพ์ติดบอร์ด)
         </label>
+        <div class="cal-viewtoggle" role="group" aria-label="มุมมองปฏิทิน">
+          <span class="cal-viewtoggle-label">มุมมอง</span>
+          <button class="cal-view-btn" data-calview="grid">📅 ตารางเดือน</button>
+          <button class="cal-view-btn" data-calview="list">📋 รายวัน</button>
+        </div>
         <div class="cal-actions staff-only" id="calSwapToolbar">
           <button class="cal-action-btn" id="calSwapModeBtn"><span class="cal-action-icon">🔄</span>แลกเวรจากปฏิทิน</button>
           <button class="cal-action-btn cover" id="calCoverModeBtn"><span class="cal-action-icon">📤</span>ฝากเวรจากปฏิทิน</button>
@@ -633,6 +701,22 @@ body.printing-form #printFormArea{display:block;}
       <details class="panel opt-panel" id="usersPanelDetails">
         <summary>👤 บัญชีผู้ใช้และสิทธิ์ <span class="nav-badge" id="userApprovalBadge2"></span></summary>
         <div class="opt-body"><div id="usersBox" class="empty-hint">กำลังโหลด...</div></div>
+      </details>
+
+      <details class="panel opt-panel admin-only" id="festivalPanel">
+        <summary>🎉 อนิเมชันเทศกาลหน้าล็อกอิน</summary>
+        <div class="opt-body">
+          <label style="display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="festivalEnabledCb" style="width:20px;height:20px;"> เปิดอนิเมชันช่วงเทศกาล
+          </label>
+          <p class="hint" style="margin-top:6px;">เปิดไว้ = ตอนมีคนเปิดหน้าล็อกอินในช่วงเทศกาล จะมีภาพวิ่งผ่านจอ 1 ครั้ง (~1.3 วินาที) แล้วหายไป · คนที่ล็อกอินค้างไว้จะไม่เห็น</p>
+          <p class="hint" id="festivalNowText"></p>
+          <p class="hint">ช่วงวันที่: คริสต์มาส 20–26 ธ.ค. · ปีใหม่ 27 ธ.ค.–3 ม.ค. · วาเลนไทน์ 10–14 ก.พ. · ตรุษจีน 3 วันก่อน–4 วันหลังวันตรุษจีน · สงกรานต์ 10–16 เม.ย. · ฮาโลวีน 25–31 ต.ค. · ลอยกระทง 2 วันก่อน–วันลอยกระทง</p>
+          <div class="row-flex" style="margin-top:8px;">
+            <select id="festivalPreviewSel"></select>
+            <button class="btn btn-ghost" id="festivalPreviewBtn" type="button">▶ ดูตัวอย่าง</button>
+          </div>
+        </div>
       </details>
 
       <details class="panel opt-panel" id="overviewPanelDetails">
@@ -1871,7 +1955,7 @@ function renderViewContent(name) {
     renderSwapView();
   }
   if (name === "staff") {
-    renderOverview(); renderUsersPanel();
+    renderOverview(); renderUsersPanel(); if (currentRole === "admin") renderFestivalPanel();
     // เปิดหน้านี้ครั้งแรก (lazy) ค่อยสร้างตารางพนักงานของกลุ่มแรก แทนที่จะสร้างค้างไว้ตั้งแต่ตอนล็อกอิน
     if (!activeStaffGroupId && allGroups.length) onStaffTabSelect(allGroups[0].id);
   }
@@ -1897,12 +1981,644 @@ document.querySelectorAll("#swapTabs .tab-btn").forEach((b) => b.addEventListene
 // 8) auth guard หลัก — สลับหน้าจอ ไม่ redirect ข้ามไฟล์
 // ==========================================================================
 onAuthStateChanged(auth, (user) => { if (!registrationInProgress) handleAuthUser(user); });
+// ===================== อนิเมชันเทศกาลบนหน้าล็อกอิน =====================
+// เล่นครั้งเดียว ~1.3 วินาที เฉพาะตอนเห็นหน้าล็อกอิน และเฉพาะช่วงเทศกาล — เล่นจบแล้วลบทิ้งทั้งหมด ไม่เหลืออะไรทำงานค้าง
+// ภาพทุกชิ้นวาดเป็น SVG ในโค้ด (ไม่ต้องโหลดไฟล์ภาพเพิ่ม) และจะสร้างเฉพาะตอนต้องเล่นจริงเท่านั้น
+const Festival = (() => {
+  // ---------- ช่วงวันที่ ----------
+  const CNY = { 2026: "02-17", 2027: "02-06", 2028: "01-26", 2029: "02-13", 2030: "02-03", 2031: "01-23", 2032: "02-11", 2033: "01-31", 2034: "02-19", 2035: "02-08", 2036: "01-28" };
+  const LOY = { 2026: "11-24", 2027: "11-13", 2028: "11-01", 2029: "11-20", 2030: "11-09", 2031: "11-28", 2032: "11-17", 2033: "11-06", 2034: "11-25", 2035: "11-15" };
+  const dayNum = (d) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  const md = (d) => (d.getMonth() + 1) * 100 + d.getDate();
+  function nearTable(table, d, before, after) {
+    const y = d.getFullYear(), s = table[y];
+    if (!s) return false;
+    const [m, dd] = s.split("-").map(Number);
+    const diff = dayNum(d) - dayNum(new Date(y, m - 1, dd));
+    return diff >= -before && diff <= after;
+  }
+  // คืนชื่อเทศกาลของวันนี้ (ถ้าไม่มีคืน null) — ตรุษจีนมาก่อนวาเลนไทน์ถ้าตรงกัน
+  function current(d = new Date()) {
+    const x = md(d);
+    if (nearTable(CNY, d, 3, 4)) return "cny";
+    if (x >= 1220 && x <= 1226) return "christmas";
+    if (x >= 1227 || x <= 103) return "newyear";
+    if (x >= 210 && x <= 214) return "valentine";
+    if (x >= 410 && x <= 416) return "songkran";
+    if (x >= 1025 && x <= 1031) return "halloween";
+    if (nearTable(LOY, d, 2, 0)) return "loykrathong";
+    return null;
+  }
+
+  // ---------- ภาพ (สร้างเฉพาะตอนเรียกใช้) ----------
+  function deer(id, coatA, coatB) {
+    return `
+  <g class="xd-leg xd-bl"><path d="M44 70 L30 92" stroke="url(#${id}leg)" stroke-width="13" stroke-linecap="round"/><path d="M30 92 L10 108" stroke="#4A2C14" stroke-width="6.5" stroke-linecap="round"/><path d="M10 108 l-7 4" stroke="#1E1209" stroke-width="7" stroke-linecap="round"/></g>
+  <g class="xd-leg xd-fl"><path d="M122 72 L136 92" stroke="url(#${id}leg)" stroke-width="10" stroke-linecap="round"/><path d="M136 92 L124 108" stroke="#4A2C14" stroke-width="5.5" stroke-linecap="round"/><path d="M124 108 l-5 5" stroke="#1E1209" stroke-width="6" stroke-linecap="round"/></g>
+  <path d="M30 52 C 28 34, 52 24, 82 26 C 110 28, 130 32, 142 46 C 150 58, 146 76, 128 82 C 104 90, 64 90, 44 84 C 28 79, 30 64, 30 52 Z" fill="url(#${id}body)"/>
+  <path d="M46 82 C 70 90, 108 90, 128 80 C 116 88, 72 94, 46 82 Z" fill="#E8D3B4" opacity=".9"/>
+  <path d="M52 34 C 74 28, 104 30, 126 38" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M40 60 C 48 70, 62 74, 74 72" stroke="#2B170A" stroke-opacity=".25" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="29" cy="48" rx="8" ry="6" fill="#F3EADB"/>
+  <g class="xd-leg xd-bl2"><path d="M58 72 L42 94" stroke="url(#${id}leg)" stroke-width="13" stroke-linecap="round"/><path d="M42 94 L22 110" stroke="#5A361A" stroke-width="6.5" stroke-linecap="round"/><path d="M22 110 l-7 4" stroke="#1E1209" stroke-width="7" stroke-linecap="round"/></g>
+  <g class="xd-leg xd-fl2"><path d="M112 74 L128 96" stroke="url(#${id}leg)" stroke-width="10" stroke-linecap="round"/><path d="M128 96 L116 112" stroke="#5A361A" stroke-width="5.5" stroke-linecap="round"/><path d="M116 112 l-5 5" stroke="#1E1209" stroke-width="6" stroke-linecap="round"/></g>
+  <path d="M128 46 C 136 30, 144 18, 154 8 L 172 16 C 164 30, 158 44, 148 60 Z" fill="url(#${id}body)"/>
+  <path d="M140 40 C 146 34, 150 28, 154 22" stroke="#F1E3C8" stroke-opacity=".55" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M150 6 C 158 -3, 174 -3, 182 3 L 200 13 C 207 17, 205 25, 198 27 L 177 27 C 168 27, 159 22, 153 17 Z" fill="url(#${id}head)"/>
+  <ellipse cx="200" cy="20" rx="6.5" ry="5" fill="#1B110A"/><ellipse cx="198" cy="18" rx="2" ry="1.3" fill="#fff" opacity=".5"/>
+  <path d="M178 24 C 186 26, 194 26, 198 25" stroke="#2B170A" stroke-width="1.6" fill="none" opacity=".6"/>
+  <ellipse cx="172" cy="8" rx="3.2" ry="3" fill="#120A05"/><circle cx="173" cy="7" r="1" fill="#fff"/>
+  <path d="M158 2 C 148 -8, 140 -8, 136 -3 C 142 2, 150 5, 158 7 Z" fill="${coatB}"/><path d="M155 3 C 149 -2, 144 -3, 141 -2" stroke="#E9C9A8" stroke-width="2" fill="none" opacity=".8"/>
+  <g stroke="url(#xmAntler)" fill="none" stroke-linecap="round">
+    <path d="M163 -1 C 158 -20, 147 -34, 132 -44" stroke-width="5"/><path d="M155 -20 C 160 -30, 165 -36, 172 -40" stroke-width="3.5"/><path d="M146 -31 C 143 -40, 145 -48, 150 -55" stroke-width="3.2"/><path d="M138 -38 C 132 -40, 126 -38, 122 -34" stroke-width="3"/>
+    <path d="M169 0 C 172 -17, 168 -32, 158 -47" stroke-width="4.5" opacity=".85"/><path d="M168 -22 C 176 -28, 182 -34, 185 -43" stroke-width="3" opacity=".85"/><path d="M163 -36 C 168 -44, 168 -52, 165 -58" stroke-width="2.8" opacity=".85"/>
+  </g>
+  <path d="M132 42 C 140 54, 146 60, 152 64" stroke="#7C1D1D" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M28 40 C 54 48, 96 48, 134 40" stroke="#8E2121" stroke-width="7" fill="none"/><path d="M28 39 C 54 46, 96 46, 134 38" stroke="#D9A43A" stroke-width="1.6" fill="none"/>
+  <circle cx="142" cy="56" r="5" fill="url(#xmBell)"/><circle cx="135" cy="50" r="4.4" fill="url(#xmBell)"/><circle cx="148" cy="62" r="4.4" fill="url(#xmBell)"/>
+  <defs>
+    <radialGradient id="${id}body" cx=".62" cy=".28" r=".85"><stop offset="0" stop-color="${coatA}"/><stop offset=".6" stop-color="${coatB}"/><stop offset="1" stop-color="#3E230F"/></radialGradient>
+    <radialGradient id="${id}head" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="${coatA}"/><stop offset="1" stop-color="${coatB}"/></radialGradient>
+    <linearGradient id="${id}leg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${coatB}"/><stop offset="1" stop-color="#3E230F"/></linearGradient>
+  </defs>`;
+  }
+  const xmasSvg = () => `
+<svg class="fx-sprite" viewBox="0 -70 700 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="xmLacq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0434B"/><stop offset=".45" stop-color="#C11522"/><stop offset="1" stop-color="#6E0710"/></linearGradient>
+    <linearGradient id="xmGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".35" stop-color="#F2C14E"/><stop offset=".7" stop-color="#B9800F"/><stop offset="1" stop-color="#FFE08A"/></linearGradient>
+    <radialGradient id="xmBell" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".45" stop-color="#F2B630"/><stop offset="1" stop-color="#8C5A0A"/></radialGradient>
+    <radialGradient id="xmCoat" cx=".6" cy=".25" r=".9"><stop offset="0" stop-color="#F0444B"/><stop offset=".55" stop-color="#C8161F"/><stop offset="1" stop-color="#6F0A12"/></radialGradient>
+    <linearGradient id="xmFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D8DCE3"/></linearGradient>
+    <radialGradient id="xmSkin" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#FFDCC2"/><stop offset="1" stop-color="#E7A984"/></radialGradient>
+    <linearGradient id="xmBeard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CBD2DC"/></linearGradient>
+    <linearGradient id="xmAntler" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8C6A45"/><stop offset="1" stop-color="#E9D8B8"/></linearGradient>
+    <linearGradient id="xmSack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C79A5C"/><stop offset=".6" stop-color="#94673A"/><stop offset="1" stop-color="#5E3F1E"/></linearGradient>
+    <linearGradient id="xmBoxG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3FA56B"/><stop offset="1" stop-color="#1D5E3A"/></linearGradient>
+    <linearGradient id="xmBoxB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B8DEF"/><stop offset="1" stop-color="#22479E"/></linearGradient>
+  </defs>
+
+  <!-- บังเหียน -->
+  <path class="xm-rein" d="M262 70 C 320 64, 360 74, 452 78" stroke="#5A1414" stroke-width="2.6" fill="none"/>
+  <path class="xm-rein" d="M262 74 C 340 86, 420 80, 590 60" stroke="#5A1414" stroke-width="2.6" fill="none"/>
+
+  <!-- กวางตัวหลัง (ไกลกว่า สีเข้มกว่า) -->
+  <g class="xm-deer xm-deer-b" transform="translate(318 38) scale(.92)">${deer("xdB", "#A87447", "#6E4421")}</g>
+  <!-- กวางตัวหน้า -->
+  <g class="xm-deer xm-deer-f" transform="translate(470 22)">${deer("xdF", "#C08A57", "#7C4D26")}</g>
+
+  <!-- ถุงของขวัญ -->
+  <g transform="translate(30 28)">
+    <rect x="30" y="-14" width="34" height="32" rx="3" fill="url(#xmBoxG)" transform="rotate(-8 47 2)"/>
+    <rect x="44" y="-16" width="6" height="34" fill="url(#xmGold)" transform="rotate(-8 47 2)"/>
+    <rect x="62" y="-24" width="30" height="36" rx="3" fill="url(#xmBoxB)" transform="rotate(10 77 -6)"/>
+    <rect x="62" y="-10" width="30" height="6" fill="#F4F6FA" transform="rotate(10 77 -6)"/>
+    <path d="M40 -16 q8 -14 14 0 q6 -14 14 0" stroke="url(#xmGold)" stroke-width="3.5" fill="none" transform="rotate(-8 47 2)"/>
+    <path d="M8 96 C -6 60, 12 14, 52 12 C 96 10, 116 56, 104 98 Z" fill="url(#xmSack)"/>
+    <path d="M26 30 C 30 50, 28 70, 22 88 M 60 22 C 66 46, 66 72, 60 96 M 88 34 C 92 56, 90 76, 86 94" stroke="#5E3F1E" stroke-opacity=".35" stroke-width="2" fill="none"/>
+    <path d="M22 18 C 44 30, 76 30, 98 16" stroke="#6E4C26" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- ซานต้า -->
+  <g class="xm-santa">
+    <path d="M128 112 C 122 74, 142 46, 176 44 C 210 44, 230 70, 226 112 Z" fill="url(#xmCoat)"/>
+    <path d="M150 60 C 156 76, 156 94, 152 110" stroke="#5E0810" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M168 50 C 172 70, 174 92, 172 112 L 186 112 C 188 92, 186 70, 182 50 Z" fill="url(#xmFur)"/>
+    <rect x="126" y="96" width="100" height="12" fill="#151515"/><rect x="166" y="93" width="22" height="18" rx="3" fill="none" stroke="url(#xmGold)" stroke-width="4"/>
+    <!-- แขน -->
+    <path d="M206 58 C 230 64, 246 74, 252 84" stroke="url(#xmCoat)" stroke-width="20" fill="none" stroke-linecap="round"/>
+    <path d="M206 56 C 228 62, 242 70, 248 78" stroke="#F0444B" stroke-opacity=".5" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="254" cy="84" rx="10" ry="8" fill="url(#xmFur)"/>
+    <ellipse cx="264" cy="76" rx="10" ry="9" fill="#2A2420"/><ellipse cx="262" cy="73" rx="4" ry="2.5" fill="#fff" opacity=".18"/>
+    <!-- หัว -->
+    <ellipse cx="180" cy="26" rx="19" ry="21" fill="url(#xmSkin)"/>
+    <ellipse cx="166" cy="32" rx="6" ry="4.5" fill="#F08A7E" opacity=".55"/><ellipse cx="195" cy="32" rx="6" ry="4.5" fill="#F08A7E" opacity=".55"/>
+    <ellipse cx="172" cy="21" rx="2.6" ry="3" fill="#2A1C14"/><ellipse cx="190" cy="21" rx="2.6" ry="3" fill="#2A1C14"/>
+    <circle cx="173" cy="20" r=".9" fill="#fff"/><circle cx="191" cy="20" r=".9" fill="#fff"/>
+    <path d="M164 14 C 168 10, 174 10, 178 13 M 184 13 C 188 10, 194 10, 198 14" stroke="#F4F6F9" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <!-- เครา -->
+    <path d="M158 28 C 152 52, 160 76, 180 84 C 202 76, 210 52, 204 28 C 198 38, 190 42, 181 42 C 172 42, 164 38, 158 28 Z" fill="url(#xmBeard)"/>
+    <g stroke="#B9C2CF" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8">
+      <path d="M166 46 C 166 58, 170 68, 176 76"/><path d="M174 48 C 174 60, 177 70, 180 80"/><path d="M186 48 C 186 60, 184 70, 182 80"/><path d="M196 44 C 196 56, 192 66, 186 76"/>
+    </g>
+    <path d="M181 34 C 172 30, 162 34, 158 40 C 166 38, 174 40, 181 40 C 188 40, 196 38, 204 40 C 200 34, 190 30, 181 34 Z" fill="#FFFFFF"/>
+    <ellipse cx="181" cy="30" rx="5.5" ry="4.5" fill="#EC9C84"/><ellipse cx="180" cy="28.5" rx="2" ry="1.3" fill="#fff" opacity=".6"/>
+    <!-- หมวก ปลิวไปด้านหลัง -->
+    <path d="M160 6 C 160 -16, 182 -26, 200 -16 C 206 -12, 206 -4, 202 4 Z" fill="url(#xmCoat)"/>
+    <path class="xm-hattail" d="M168 -14 C 150 -24, 128 -22, 112 -10" stroke="url(#xmCoat)" stroke-width="15" fill="none" stroke-linecap="round"/>
+    <circle class="xm-pom" cx="108" cy="-8" r="9.5" fill="url(#xmFur)"/>
+    <rect x="156" y="0" width="50" height="13" rx="6.5" fill="url(#xmFur)"/>
+  </g>
+
+  <!-- เลื่อน -->
+  <g>
+    <path d="M70 160 C 54 124, 54 82, 70 58 C 80 44, 98 48, 98 66 L 98 108 Z" fill="url(#xmLacq)"/>
+    <path d="M100 104 L 262 104 C 286 104, 304 124, 310 146 C 316 170, 300 186, 272 188 L 104 188 C 82 188, 70 180, 68 164 C 66 136, 80 110, 100 104 Z" fill="url(#xmLacq)"/>
+    <path d="M304 134 C 326 120, 338 96, 330 78 C 324 66, 308 68, 308 80" stroke="url(#xmLacq)" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M304 134 C 326 120, 338 96, 330 78 C 324 66, 308 68, 308 80" stroke="url(#xmGold)" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M104 112 C 160 108, 220 108, 268 112" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M74 70 C 70 90, 70 116, 76 140" stroke="#fff" stroke-opacity=".28" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M86 130 C 120 160, 220 168, 296 150" stroke="url(#xmGold)" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M150 140 c 10 -14, 30 -14, 34 0 c 4 14, -16 18, -20 6" stroke="url(#xmGold)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M220 140 c -10 -14, -30 -14, -34 0" stroke="url(#xmGold)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <circle cx="184" cy="140" r="5" fill="url(#xmBell)"/>
+    <path d="M98 60 C 98 74, 96 92, 92 106" stroke="url(#xmGold)" stroke-width="3" fill="none"/>
+    <!-- ราง -->
+    <path d="M126 188 L 118 214 M 260 188 L 268 214" stroke="url(#xmGold)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M70 214 L 300 214 C 336 214, 350 190, 336 174 C 326 164, 310 172, 316 184" stroke="url(#xmGold)" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M70 214 C 54 214, 48 202, 56 194" stroke="url(#xmGold)" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M80 211 L 296 211" stroke="#FFF6C8" stroke-opacity=".7" stroke-width="1.6"/>
+  </g>
+</svg>`;
+
+  function dragonSvg() {
+    // ลำตัวเป็นรูปทรงต่อเนื่อง หนาที่คอ เรียวไปหาง มีครีบหลังและท้องสีทอง — ขยับเลื้อยด้วย SMIL (เบาเครื่อง)
+    const N = 60, X0 = 36, X1 = 566;
+    function body(ph) {
+      const top = [], bot = [], belly = [], fins = [];
+      const pts = [];
+      for (let i = 0; i <= N; i++) {
+        const u = i / N, x = X0 + (X1 - X0) * u;
+        const amp = 30 * (1 - Math.pow(u, 3) * .85);
+        pts.push([x, 150 + Math.sin(u * 7.2 + ph) * amp]);
+      }
+      for (let i = 0; i <= N; i++) {
+        const u = i / N, [x, y] = pts[i], [x2, y2] = pts[Math.min(N, i + 1)], [x0, y0] = pts[Math.max(0, i - 1)];
+        let nx = -(y2 - y0), ny = x2 - x0; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+        const w = 8 + 30 * Math.pow(u, .75);
+        top.push([x - nx * w, y - ny * w]); bot.push([x + nx * w, y + ny * w]);
+        belly.push([x + nx * w * .25, y + ny * w * .25]);
+        if (i % 4 === 2 && i < N - 2) fins.push([x - nx * (w + 8 + u * 8), y - ny * (w + 8 + u * 8), x - nx * w, y - ny * w]);
+      }
+      const f = (a) => a.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L ");
+      return {
+        body: `M ${f(top)} L ${f(bot.slice().reverse())} Z`,
+        belly: `M ${f(belly)} L ${f(bot.slice().reverse())} Z`,
+        fins: fins.map(([fx, fy, bx, by]) => `M ${(bx - 7).toFixed(1)} ${by.toFixed(1)} L ${fx.toFixed(1)} ${fy.toFixed(1)} L ${(bx + 7).toFixed(1)} ${by.toFixed(1)} Z`).join(" "),
+        spine: `M ${f(pts.map(([x, y], i) => [x, y - (8 + 30 * Math.pow(i / N, .75)) * .45]))}`,
+      };
+    }
+    const ph = [0, 2.1, 4.2, 6.283].map(body);
+    const anim = (k) => `<animate attributeName="d" dur=".9s" repeatCount="indefinite" values="${ph.map((b) => b[k]).join(";")}"/>`;
+    const segs = `
+      <path d="${ph[0].fins}" fill="url(#fdFin)">${anim("fins")}</path>
+      <path d="${ph[0].body}" fill="url(#fdScaleL)">${anim("body")}</path>
+      <path d="${ph[0].body}" fill="url(#fdScalePat)" opacity=".45">${anim("body")}</path>
+      <path d="${ph[0].belly}" fill="url(#fdBelly)">${anim("belly")}</path>
+      <path d="${ph[0].spine}" stroke="#FF8A7A" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round">${anim("spine")}</path>`;
+    return `<svg class="fx-sprite" viewBox="0 0 780 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="fdScaleL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6A55"/><stop offset=".5" stop-color="#C8102E"/><stop offset="1" stop-color="#6A0812"/></linearGradient>
+    <pattern id="fdScalePat" width="14" height="10" patternUnits="userSpaceOnUse"><path d="M0 10 Q 7 0 14 10" stroke="#5A0610" stroke-width="1.4" fill="none"/><path d="M-7 5 Q 0 -5 7 5 M7 5 Q 14 -5 21 5" stroke="#5A0610" stroke-width="1.4" fill="none"/></pattern>
+    <linearGradient id="fdBelly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A6"/><stop offset="1" stop-color="#E0A42A"/></linearGradient>
+    <linearGradient id="fdFin" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E0A42A"/><stop offset="1" stop-color="#FFF1B8"/></linearGradient>
+    <radialGradient id="fdHead" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="#FF6A55"/><stop offset=".6" stop-color="#D0162E"/><stop offset="1" stop-color="#7A0A16"/></radialGradient>
+    <linearGradient id="fdGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#A8700A"/></linearGradient>
+    <radialGradient id="fdPearl" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FFE7A0"/><stop offset="1" stop-color="#F0A12A"/></radialGradient>
+    <radialGradient id="fdFlame" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#FFF4B0"/><stop offset=".5" stop-color="#FF9A2E" stop-opacity=".85"/><stop offset="1" stop-color="#FF4A1A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- หาง -->
+  <path d="M40 150 C 18 146, 6 130, 2 110 C 18 122, 28 128, 40 134 C 28 112, 30 94, 40 80 C 44 104, 52 124, 58 146 Z" fill="url(#fdFin)"/>
+  ${segs}
+  <!-- ขา -->
+  <g class="fd-leg"><path d="M150 176 C 146 200, 136 214, 122 222" stroke="#B5122A" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M122 222 l-10 -2 M122 222 l-6 8 M122 222 l4 9" stroke="url(#fdGold)" stroke-width="4" stroke-linecap="round"/></g>
+  <g class="fd-leg fd-leg2"><path d="M430 186 C 430 210, 422 226, 410 236" stroke="#B5122A" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M410 236 l-10 -2 M410 236 l-6 8 M410 236 l4 9" stroke="url(#fdGold)" stroke-width="4" stroke-linecap="round"/></g>
+  <!-- แผงคอ -->
+  <path d="M520 110 C 500 80, 512 60, 530 56 C 520 76, 534 84, 546 74 C 540 96, 560 98, 566 86 C 568 110, 590 104, 590 92 L 598 150 L 540 170 Z" fill="#F29A1E"/>
+  <path d="M528 118 C 514 96, 524 80, 538 78 C 534 94, 548 98, 556 90 C 556 108, 574 108, 578 98 L 588 150 L 540 166 Z" fill="#FFD36B"/>
+  <!-- หัว -->
+  <g class="fd-head">
+    <path d="M552 120 C 560 92, 600 80, 640 88 C 668 94, 690 104, 712 112 C 730 118, 742 128, 740 138 C 738 148, 724 150, 712 148 L 690 146 C 698 156, 702 168, 690 176 C 674 186, 640 182, 612 176 C 584 170, 560 156, 552 140 Z" fill="url(#fdHead)"/>
+    <path d="M690 146 C 676 150, 660 152, 640 150" stroke="#5A0610" stroke-width="3" fill="none"/>
+    <path d="M700 147 l-6 10 l-6 -10 M 684 149 l-5 9 l-5 -9 M 668 150 l-5 8 l-5 -8" fill="#FFF8E8"/>
+    <path d="M600 100 C 640 96, 680 104, 712 116" stroke="#FFE9A6" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+    <ellipse cx="736" cy="128" rx="6" ry="5" fill="#5A0610"/>
+    <ellipse cx="644" cy="110" rx="13" ry="10" fill="#FFF4C8"/><ellipse cx="648" cy="110" rx="7" ry="8" fill="#F2B630"/><ellipse cx="650" cy="110" rx="3" ry="6" fill="#1A0A04"/><circle cx="646" cy="106" r="2" fill="#fff"/>
+    <path d="M628 98 C 640 90, 656 92, 664 100" stroke="#3A0408" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M620 96 C 604 70, 580 56, 552 50 C 574 64, 588 78, 596 98" fill="url(#fdGold)"/>
+    <path d="M640 92 C 630 64, 610 46, 586 36 C 604 54, 616 72, 618 94" fill="url(#fdGold)"/>
+    <path class="fd-whisk" d="M716 130 C 740 150, 760 172, 770 206" stroke="#FFD36B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path class="fd-whisk fd-whisk2" d="M706 120 C 728 96, 752 86, 776 88" stroke="#FFD36B" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M610 176 C 612 196, 624 206, 638 210 C 630 196, 632 188, 640 180 Z" fill="#FFD36B"/>
+  </g>
+  <!-- ไข่มุกไฟ -->
+  <g transform="translate(768 160)"><circle r="26" fill="url(#fdFlame)"/><circle r="11" fill="url(#fdPearl)"/></g>
+</svg>`;
+  }
+
+  function elephantSvg() {
+    const leg = (cls, x, y, shade) => `<g class="fe-leg ${cls}"><path d="M${x} ${y} C ${x - 2} ${y + 30}, ${x - 4} ${y + 52}, ${x - 2} ${y + 70} L ${x + 26} ${y + 70} C ${x + 26} ${y + 52}, ${x + 26} ${y + 30}, ${x + 26} ${y} Z" fill="${shade}"/><path d="M${x - 2} ${y + 70} q 14 6 28 0 l 0 -6 q -14 5 -28 0 Z" fill="#CFC8BE"/></g>`;
+    return `<svg class="fx-sprite" viewBox="0 0 470 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <radialGradient id="feBody" cx=".55" cy=".3" r=".85"><stop offset="0" stop-color="#B7B3B0"/><stop offset=".6" stop-color="#8E8985"/><stop offset="1" stop-color="#5C5753"/></radialGradient>
+    <linearGradient id="feLeg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#77716C"/><stop offset=".5" stop-color="#9A9590"/><stop offset="1" stop-color="#6A645F"/></linearGradient>
+    <linearGradient id="feCloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D21F3C"/><stop offset="1" stop-color="#8A0F22"/></linearGradient>
+    <linearGradient id="feGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#A8700A"/></linearGradient>
+    <radialGradient id="feEar" cx=".4" cy=".4" r=".8"><stop offset="0" stop-color="#C9A9A1"/><stop offset=".5" stop-color="#948D88"/><stop offset="1" stop-color="#625C57"/></radialGradient>
+  </defs>
+  ${leg("fe-l1", 92, 196, "#6E6863")}${leg("fe-l2", 276, 196, "#6E6863")}
+  <path d="M60 150 C 56 92, 110 58, 200 56 C 290 54, 340 80, 352 130 C 360 170, 340 214, 300 222 L 110 222 C 76 216, 62 190, 60 150 Z" fill="url(#feBody)"/>
+  <path d="M100 80 C 150 64, 230 62, 300 78" stroke="#D8D4D0" stroke-opacity=".5" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M62 140 C 46 150, 36 170, 40 190" stroke="#6A645F" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 190 l-6 10 l8 -2 l2 8 Z" fill="#3A3633"/>
+  ${leg("fe-l3", 122, 200, "url(#feLeg)")}${leg("fe-l4", 300, 200, "url(#feLeg)")}
+  <!-- ผ้าคลุมหลัง -->
+  <path d="M130 64 C 180 54, 250 54, 300 66 L 296 150 C 250 160, 180 160, 132 150 Z" fill="url(#feCloth)"/>
+  <path d="M132 150 C 180 160, 250 160, 296 150" stroke="url(#feGold)" stroke-width="7" fill="none"/>
+  <path d="M130 66 C 180 56, 250 56, 300 68" stroke="url(#feGold)" stroke-width="5" fill="none"/>
+  <path d="M190 90 l24 -16 l24 16 l-24 16 Z" fill="url(#feGold)"/><circle cx="214" cy="90" r="6" fill="#2E8B57"/>
+  <g fill="url(#feGold)">${[150, 180, 210, 240, 270].map((x) => `<path d="M${x} 156 l-4 14 l8 0 Z"/>`).join("")}</g>
+  <!-- หัว -->
+  <path d="M320 96 C 330 64, 372 52, 404 66 C 434 80, 444 112, 436 140 C 432 156, 424 168, 414 176 L 360 190 C 336 180, 318 150, 320 96 Z" fill="url(#feBody)"/>
+  <!-- หู (กระพือเล็กน้อย) -->
+  <path class="fe-ear" d="M344 86 C 310 74, 284 96, 288 132 C 292 166, 318 184, 352 176 C 368 160, 370 110, 344 86 Z" fill="url(#feEar)"/>
+  <path d="M340 100 C 318 98, 304 118, 308 140" stroke="#5C5753" stroke-opacity=".35" stroke-width="3" fill="none"/>
+  <!-- ผ้าประดับหัว -->
+  <path d="M378 62 C 396 58, 418 66, 428 80 L 412 96 C 404 86, 392 80, 378 80 Z" fill="url(#feCloth)"/><path d="M380 80 C 394 80, 406 86, 412 96" stroke="url(#feGold)" stroke-width="4" fill="none"/>
+  <ellipse cx="404" cy="104" rx="5" ry="5.5" fill="#1B1613"/><circle cx="405.5" cy="102.5" r="1.6" fill="#fff"/>
+  <path d="M396 96 q 8 -6 16 -2" stroke="#4A4541" stroke-width="2" fill="none"/>
+  <!-- งา -->
+  <path d="M414 158 C 432 168, 448 166, 458 156 C 446 172, 426 178, 410 170 Z" fill="#F7F1E3"/>
+  <!-- งวงชูขึ้นพ่นน้ำ -->
+  <g class="fe-trunk"><path d="M420 150 C 440 140, 450 118, 452 92 C 454 66, 446 46, 456 30 C 462 22, 472 24, 470 34 C 462 48, 468 70, 466 96 C 464 128, 452 156, 428 170 Z" fill="url(#feBody)"/>
+    <g stroke="#5C5753" stroke-opacity=".4" stroke-width="2" fill="none"><path d="M446 70 q 10 2 18 -2"/><path d="M448 86 q 9 2 17 -2"/><path d="M446 102 q 9 3 17 -2"/><path d="M442 118 q 9 3 16 -2"/></g></g>
+  <path d="M374 150 C 386 162, 400 166, 412 162" stroke="#4A4541" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>`;
+  }
+
+  function cupidSvg() {
+    return `<svg class="fx-sprite" viewBox="0 0 300 230" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <radialGradient id="fcSkin" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#FFE3CF"/><stop offset="1" stop-color="#EDB08E"/></radialGradient>
+    <linearGradient id="fcWing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F6E7F0"/><stop offset="1" stop-color="#E5BFD5"/></linearGradient>
+    <radialGradient id="fcHair" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#FFE38A"/><stop offset="1" stop-color="#C8912E"/></radialGradient>
+    <linearGradient id="fcCloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9EC4"/><stop offset="1" stop-color="#D9467F"/></linearGradient>
+    <linearGradient id="fcBow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".5" stop-color="#E0A42A"/><stop offset="1" stop-color="#9A6608"/></linearGradient>
+  </defs>
+  <!-- ปีกหลัง -->
+  <g class="fc-wing fc-wing-b"><path d="M120 96 C 96 50, 60 30, 20 34 C 44 46, 52 56, 40 60 C 62 64, 66 72, 52 78 C 74 82, 80 90, 66 96 C 90 100, 104 104, 120 108 Z" fill="#EBD3E1"/></g>
+  <!-- ขา (ลอยตัวท่าบิน) -->
+  <path d="M106 138 C 90 140, 78 146, 72 140 C 66 134, 56 140, 58 150 C 60 162, 86 162, 112 154 Z" fill="url(#fcSkin)"/>
+  <path d="M114 150 C 106 166, 98 176, 88 178 C 80 180, 78 192, 86 194 C 100 196, 114 182, 128 160 Z" fill="url(#fcSkin)"/>
+  <!-- ลำตัว -->
+  <ellipse cx="134" cy="128" rx="40" ry="32" fill="url(#fcSkin)"/>
+  <path d="M100 126 C 120 112, 160 112, 172 132 C 162 154, 120 160, 98 150 Z" fill="url(#fcCloth)"/>
+  <path d="M150 100 C 160 116, 166 128, 172 132" stroke="url(#fcCloth)" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M108 140 C 130 146, 152 144, 168 136" stroke="#FFFFFF" stroke-opacity=".4" stroke-width="3" fill="none"/>
+  <!-- แขนถือคันศร -->
+  <path d="M160 116 C 184 110, 204 106, 222 104" stroke="url(#fcSkin)" stroke-width="13" fill="none" stroke-linecap="round"/>
+  <path d="M150 128 C 170 132, 186 128, 196 120" stroke="url(#fcSkin)" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <path d="M232 52 C 254 80, 254 130, 232 158" stroke="url(#fcBow)" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M232 52 L 196 120 L 232 158" stroke="#FFF6F0" stroke-width="1.6" fill="none"/>
+  <path d="M190 120 L 292 104" stroke="#8A5A2B" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M292 104 l-14 -7 l3 7 l-3 9 Z" fill="#E23B6A"/><path d="M296 104 m-4 0 l-12 -6 l 2 6 l -2 7 Z" fill="#FF5C8A"/>
+  <path d="M192 120 l-10 -8 l4 8 l-4 8 Z M200 119 l-10 -8 l4 8 l-4 8 Z" fill="#FFFFFF" stroke="#E9C8D8" stroke-width="1"/>
+  <!-- หัว -->
+  <circle cx="160" cy="76" r="27" fill="url(#fcSkin)"/>
+  <g fill="url(#fcHair)">${[[140, 56, 11], [154, 48, 12], [170, 50, 11], [182, 60, 10], [136, 70, 9], [146, 62, 9]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>
+  <circle cx="172" cy="80" r="3" fill="#3A2A20"/><circle cx="173" cy="79" r="1" fill="#fff"/>
+  <ellipse cx="176" cy="90" rx="6" ry="4" fill="#F49A9A" opacity=".6"/>
+  <path d="M176 96 q 6 4 11 0" stroke="#B5525A" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="146" cy="82" rx="5" ry="7" fill="#EDB08E"/>
+  <!-- ปีกหน้า -->
+  <g class="fc-wing fc-wing-f"><path d="M130 100 C 110 46, 74 18, 30 18 C 56 32, 64 44, 50 48 C 76 54, 80 64, 64 70 C 90 76, 94 86, 78 92 C 104 98, 116 104, 130 112 Z" fill="url(#fcWing)"/>
+    <path d="M124 100 C 104 62, 80 42, 52 34" stroke="#E5BFD5" stroke-width="2" fill="none"/></g>
+</svg>`;
+  }
+
+  function witchSvg() {
+    const bat = (x, y, s, d) => `<g class="fw-bat" style="animation-delay:${d}s" transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 C -8 -10, -22 -12, -30 -4 C -24 -4, -22 0, -24 4 C -18 0, -12 2, -10 6 C -6 2, -2 2, 0 4 C 2 2, 6 2, 10 6 C 12 2, 18 0, 24 4 C 22 0, 24 -4, 30 -4 C 22 -12, 8 -10, 0 0 Z" fill="#1E1428"/><circle cx="-2" cy="-1" r="1.2" fill="#FFB347"/><circle cx="2" cy="-1" r="1.2" fill="#FFB347"/></g>`;
+    return `<svg class="fx-sprite" viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="fwCloak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B2A86"/><stop offset=".6" stop-color="#2E1250"/><stop offset="1" stop-color="#150726"/></linearGradient>
+    <linearGradient id="fwStick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9783F"/><stop offset="1" stop-color="#5E3A16"/></linearGradient>
+    <linearGradient id="fwStraw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6A2A"/><stop offset="1" stop-color="#E3C26A"/></linearGradient>
+    <radialGradient id="fwSkin" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#FFE0CB"/><stop offset="1" stop-color="#E2A585"/></radialGradient>
+    <linearGradient id="fwHat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3D1C5E"/><stop offset="1" stop-color="#120621"/></linearGradient>
+  </defs>
+  ${bat(40, 60, 1.1, 0)}${bat(90, 30, .8, -.15)}${bat(20, 120, .7, -.3)}
+  <!-- ไม้กวาด -->
+  <path d="M120 176 L 440 150" stroke="url(#fwStick)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M128 168 C 96 156, 64 150, 40 150 C 50 166, 52 180, 44 196 C 70 196, 100 190, 130 186 Z" fill="url(#fwStraw)"/>
+  <g stroke="#7A5A20" stroke-opacity=".5" stroke-width="1.5"><path d="M126 172 L 50 160"/><path d="M126 178 L 48 176"/><path d="M128 184 L 54 190"/></g>
+  <path d="M124 166 l 10 22" stroke="#7C1D1D" stroke-width="6" stroke-linecap="round"/>
+  <!-- ผ้าคลุมปลิว -->
+  <path class="fw-cape" d="M250 96 C 214 104, 180 112, 150 108 C 126 106, 110 114, 96 124 C 120 126, 136 132, 146 144 C 176 132, 214 132, 250 140 Z" fill="url(#fwCloak)"/>
+  <!-- ตัว -->
+  <path d="M232 92 C 260 84, 288 92, 296 118 C 302 140, 296 160, 288 166 L 230 168 C 222 148, 220 110, 232 92 Z" fill="url(#fwCloak)"/>
+  <path d="M244 160 C 262 172, 280 186, 300 196 L 312 186 C 294 174, 278 162, 266 152 Z" fill="#2E1250"/>
+  <path d="M300 196 L 318 188 L 326 200 C 316 208, 300 210, 296 204 Z" fill="#141414"/>
+  <g stroke="#FF8A1E" stroke-width="5"><path d="M268 158 l 10 14"/><path d="M282 168 l 10 14"/></g>
+  <!-- แขนจับไม้กวาด -->
+  <path d="M278 112 C 296 126, 312 140, 326 150" stroke="url(#fwCloak)" stroke-width="15" fill="none" stroke-linecap="round"/>
+  <circle cx="330" cy="153" r="7" fill="url(#fwSkin)"/>
+  <!-- หัว ผม หมวก -->
+  <path class="fw-hair" d="M258 66 C 236 74, 220 92, 206 104 C 222 104, 232 100, 242 94 C 236 106, 236 116, 240 124 C 248 110, 256 96, 266 84 Z" fill="#2B1A10"/>
+  <circle cx="276" cy="70" r="19" fill="url(#fwSkin)"/>
+  <circle cx="284" cy="68" r="2.6" fill="#2A1C14"/><circle cx="285" cy="67" r=".9" fill="#fff"/>
+  <path d="M292 70 q 6 4 4 10 q -4 0 -6 -3" fill="#E7A984"/>
+  <path d="M282 82 q 6 3 10 -1" stroke="#9A3A4A" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="282" cy="76" rx="4" ry="2.5" fill="#F08A7E" opacity=".5"/>
+  <path d="M242 58 C 260 50, 300 50, 316 58 C 300 62, 262 62, 242 58 Z" fill="url(#fwHat)"/>
+  <path class="fw-hat" d="M258 56 C 262 34, 266 16, 252 2 C 248 -2, 240 2, 236 8 C 250 6, 252 18, 246 30 L 296 56 Z" fill="url(#fwHat)" transform="translate(4 0)"/>
+  <path d="M260 52 C 272 48, 288 48, 298 52 L 296 46 C 286 42, 272 42, 262 46 Z" fill="#FF8A1E"/>
+  <!-- แมวดำหน้าไม้กวาด -->
+  <g transform="translate(386 126)">
+    <path d="M0 26 C -2 8, 10 0, 22 2 C 34 4, 38 18, 34 28 Z" fill="#141018"/>
+    <circle cx="30" cy="2" r="11" fill="#141018"/><path d="M22 -6 l2 -10 l6 8 Z M34 -8 l6 -8 l2 10 Z" fill="#141018"/>
+    <ellipse cx="27" cy="1" rx="2.2" ry="3" fill="#FFD23F"/><ellipse cx="35" cy="1" rx="2.2" ry="3" fill="#FFD23F"/>
+    <path class="fw-tail" d="M0 24 C -14 22, -20 10, -14 0" stroke="#141018" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>`;
+  }
+
+  function newYearSvg(beYear) {
+    // วาดหันซ้าย (ไม่กลับด้าน เพื่อไม่ให้ตัวหนังสือกลับ)
+    return `<svg class="fx-sprite" viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="fnBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6B6B"/><stop offset=".5" stop-color="#D3122F"/><stop offset="1" stop-color="#7A0A16"/></linearGradient>
+    <linearGradient id="fnGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#A8700A"/></linearGradient>
+    <linearGradient id="fnRib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E23B3B"/><stop offset="1" stop-color="#9A0E1E"/></linearGradient>
+    <radialGradient id="fnFlame" cx=".2" cy=".5" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".3" stop-color="#FFE27A"/><stop offset=".7" stop-color="#FF8A1E" stop-opacity=".8"/><stop offset="1" stop-color="#FF4A1A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- จรวดพลุ -->
+  <g transform="translate(8 70) rotate(-4)">
+    <path d="M0 22 L 30 4 L 30 40 Z" fill="url(#fnGold)"/>
+    <rect x="28" y="4" width="92" height="36" rx="6" fill="url(#fnBody)"/>
+    <path d="M40 4 l0 36 M62 4 l0 36 M84 4 l0 36" stroke="url(#fnGold)" stroke-width="4"/>
+    <path d="M28 10 L 120 10" stroke="#fff" stroke-opacity=".4" stroke-width="3"/>
+    <path d="M110 4 L 132 -10 L 124 8 Z M110 40 L 132 54 L 124 36 Z" fill="url(#fnGold)"/>
+    <ellipse class="fn-flame" cx="148" cy="22" rx="30" ry="14" fill="url(#fnFlame)"/>
+  </g>
+  <!-- เชือกลาก -->
+  <path d="M150 92 C 170 92, 180 96, 196 98" stroke="url(#fnGold)" stroke-width="3" fill="none"/>
+  <!-- ป้าย (โบกเบาๆ) -->
+  <g class="fn-banner">
+    <path d="M196 70 C 300 58, 420 82, 600 66 L 600 132 C 420 148, 300 124, 196 136 Z" fill="url(#fnRib)"/>
+    <path d="M196 76 C 300 64, 420 88, 600 72" stroke="url(#fnGold)" stroke-width="3" fill="none"/>
+    <path d="M196 130 C 300 118, 420 142, 600 126" stroke="url(#fnGold)" stroke-width="3" fill="none"/>
+    <path d="M600 66 L 616 99 L 600 132 Z" fill="#9A0E1E"/>
+    <text x="398" y="113" text-anchor="middle" font-family="Sarabun, sans-serif" font-weight="800" font-size="34" fill="#FFF3C4" stroke="#7A0A16" stroke-width="1">สวัสดีปีใหม่ ${beYear}</text>
+  </g>
+</svg>`;
+  }
+
+  function lanternSvg() {
+    const L = (x, y, s, d) => `<g class="fl-lan" style="animation-delay:${d}s" transform="translate(${x} ${y}) scale(${s})">
+      <circle cx="0" cy="20" r="46" fill="url(#flHalo)"/>
+      <path d="M-26 -30 C -30 0, -24 40, -16 52 L 16 52 C 24 40, 30 0, 26 -30 C 14 -40, -14 -40, -26 -30 Z" fill="url(#flPaper)"/>
+      <path d="M-26 -30 C -30 0, -24 40, -16 52" stroke="#C2410C" stroke-opacity=".35" stroke-width="2" fill="none"/><path d="M0 -36 L 0 52" stroke="#C2410C" stroke-opacity=".2" stroke-width="2"/>
+      <ellipse cx="0" cy="52" rx="16" ry="4" fill="none" stroke="#6E4C26" stroke-width="2"/>
+      <path class="fl-fire" d="M0 58 c -5 -6, -2 -12, 0 -16 c 2 4, 5 10, 0 16 Z" fill="#FFE27A"/>
+    </g>`;
+    return `<svg class="fx-sprite" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <radialGradient id="flPaper" cx=".5" cy=".75" r=".8"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".45" stop-color="#FFC15A"/><stop offset="1" stop-color="#E0661E"/></radialGradient>
+    <radialGradient id="flHalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  </defs>
+  ${L(230, 70, .7, -.2)}${L(70, 110, .8, -.4)}${L(250, 200, .9, -.1)}${L(150, 170, 1.15, 0)}
+</svg>`;
+  }
+
+  function krathongSvg() {
+    const petals = [];
+    for (let i = 0; i < 9; i++) { const x = 30 + i * 20; petals.push(`<path d="M${x} 84 C ${x - 10} 62, ${x - 4} 46, ${x + 6} 38 C ${x + 16} 46, ${x + 20} 62, ${x + 12} 84 Z" fill="url(#fkPetal)" stroke="#E7A3BE" stroke-width="1"/>`); }
+    return `<svg class="fx-sprite" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="fkLeaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FBF5A"/><stop offset="1" stop-color="#2F6B2A"/></linearGradient>
+    <linearGradient id="fkPetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F6B6CE"/></linearGradient>
+    <radialGradient id="fkGlow"><stop offset="0" stop-color="#FFE7A0" stop-opacity=".75"/><stop offset="1" stop-color="#FFE7A0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="fkMari" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FFE066"/><stop offset="1" stop-color="#E8890C"/></radialGradient>
+  </defs>
+  <ellipse cx="120" cy="40" rx="70" ry="44" fill="url(#fkGlow)"/>
+  <path d="M10 96 C 30 128, 210 128, 230 96 C 200 108, 40 108, 10 96 Z" fill="url(#fkLeaf)"/>
+  <g fill="url(#fkLeaf)" stroke="#2F6B2A" stroke-width="1">${[20, 50, 80, 110, 140, 170, 200].map((x) => `<path d="M${x} 100 l 12 -22 l 12 22 Z"/>`).join("")}</g>
+  ${petals.join("")}
+  <g>${[[70, 76], [120, 72], [170, 76], [95, 66], [145, 66]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="url(#fkMari)"/>`).join("")}</g>
+  <rect x="114" y="34" width="10" height="34" rx="2" fill="#FFF4DC"/>
+  <path class="fl-fire" d="M119 34 c -7 -8, -2 -18, 0 -22 c 2 4, 7 14, 0 22 Z" fill="#FFD23F"/>
+  <g stroke="#7A3E12" stroke-width="2.5" stroke-linecap="round"><path d="M134 66 L 142 20"/><path d="M140 66 L 152 24"/><path d="M146 66 L 160 30"/></g>
+  <g fill="#FF6A2E"><circle cx="142" cy="20" r="2"/><circle cx="152" cy="24" r="2"/><circle cx="160" cy="30" r="2"/></g>
+</svg>`;
+  }
+
+  // ---------- ตั้งค่าแต่ละเทศกาล ----------
+  // route: จุดในสัดส่วนจอ (0-1); flip=true แปลว่าภาพวาดหันขวา ให้กลับด้านเองตามทิศ
+  const DIAG = [[1.6, 0.80], [0.95, 0.62], [0.45, 0.40], [-0.1, 0.20], [-0.7, 0.04]];
+  const ACTORS = {
+    christmas: () => [{ svg: xmasSvg(), vb: [700, 300], w: .95, max: 680, route: DIAG, flip: true, tilt: 30, emit: { kind: "spark", at: [-.32, .3] }, snow: true }],
+    newyear: () => { const d = new Date(); const be = (d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear()) + 543; return [{ svg: newYearSvg(be), vb: [620, 200], w: .98, max: 640, route: DIAG, flip: false, tilt: 18, emit: { kind: "spark", at: [.38, -.05] }, fireworks: true }]; },
+    cny: () => [{ svg: dragonSvg(), vb: [780, 280], w: 1.05, max: 760, route: DIAG, flip: true, tilt: 24, emit: { kind: "coins", at: [-.4, .1] } }],
+    songkran: () => [{ svg: elephantSvg(), vb: [470, 300], w: .78, max: 520, route: [[1.5, 0.66], [0.5, 0.62], [-0.6, 0.58]], flip: true, tilt: 4, emit: { kind: "water", at: [.47, -.42] }, bob: 6 }],
+    valentine: () => [{ svg: cupidSvg(), vb: [300, 230], w: .62, max: 380, route: DIAG, flip: true, tilt: 22, emit: { kind: "hearts", at: [-.25, .1] } }],
+    halloween: () => [{ svg: witchSvg(), vb: [480, 270], w: .9, max: 600, route: DIAG, flip: true, tilt: 22, emit: { kind: "magic", at: [-.38, .2] } }],
+    loykrathong: () => [
+      { svg: lanternSvg(), vb: [320, 300], w: .7, max: 420, route: [[1.3, 1.1], [0.6, 0.55], [-0.4, -0.15]], flip: false, tilt: 0, emit: { kind: "ember", at: [0, .25] } },
+      { svg: krathongSvg(), vb: [240, 150], w: .5, max: 300, route: [[1.4, 0.9], [0.5, 0.9], [-0.5, 0.9]], flip: false, tilt: 0, emit: { kind: "ripple", at: [0, .35] }, bob: 3 },
+    ],
+  };
+
+  const CSS = `
+.fx-layer{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;contain:strict;}
+.fx-layer.fade{transition:opacity .45s;opacity:0;}
+.fx-actor{position:absolute;left:0;top:0;will-change:transform;}
+.fx-sprite{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.28));}
+.fx-canvas{position:absolute;left:0;top:0;}
+.fx-snow{position:absolute;top:-20px;border-radius:50%;background:#EEF5FF;opacity:.9;box-shadow:0 0 0 1px rgba(140,170,210,.45),0 0 6px #fff;animation:fx-snow linear forwards;}
+@keyframes fx-snow{to{transform:translate(var(--dx),110vh);}}
+/* คริสต์มาส */
+.fx-sprite .xd-leg{transform-box:fill-box;transform-origin:30% 6%;}
+.fx-sprite .xd-fl,.fx-sprite .xd-fl2{animation:xd-front .42s ease-in-out infinite alternate;}
+.fx-sprite .xd-bl,.fx-sprite .xd-bl2{animation:xd-back .42s ease-in-out infinite alternate;}
+.fx-sprite .xd-fl2,.fx-sprite .xd-bl2{animation-delay:-.1s;}
+.fx-sprite .xm-deer-b .xd-leg{animation-delay:-.21s;}
+@keyframes xd-front{from{transform:rotate(-34deg);}to{transform:rotate(18deg);}}
+@keyframes xd-back{from{transform:rotate(22deg);}to{transform:rotate(-26deg);}}
+.fx-sprite .xm-deer{animation:fx-bob .42s ease-in-out infinite alternate;}
+.fx-sprite .xm-deer-b{animation-delay:-.21s;}
+@keyframes fx-bob{from{translate:0 -4px;}to{translate:0 4px;}}
+.fx-sprite .xm-hattail,.fx-sprite .xm-pom{animation:xm-flap .3s ease-in-out infinite alternate;transform-box:view-box;transform-origin:168px -14px;}
+@keyframes xm-flap{from{transform:rotate(-4deg);}to{transform:rotate(5deg);}}
+/* มังกร */
+.fx-sprite .fd-leg{transform-box:fill-box;transform-origin:50% 0;animation:fd-claw .4s ease-in-out infinite alternate;}
+.fx-sprite .fd-leg2{animation-delay:-.2s;}
+@keyframes fd-claw{from{transform:rotate(-14deg);}to{transform:rotate(14deg);}}
+.fx-sprite .fd-head{animation:fx-bob .6s ease-in-out infinite alternate;}
+.fx-sprite .fd-whisk{transform-box:fill-box;transform-origin:0 0;animation:fd-whisk .5s ease-in-out infinite alternate;}
+.fx-sprite .fd-whisk2{animation-delay:-.25s;}
+@keyframes fd-whisk{from{transform:rotate(-6deg);}to{transform:rotate(6deg);}}
+/* ช้าง */
+.fx-sprite .fe-leg{transform-box:fill-box;transform-origin:50% 0;animation:fe-walk .36s ease-in-out infinite alternate;}
+.fx-sprite .fe-l2,.fx-sprite .fe-l3{animation-delay:-.36s;}
+@keyframes fe-walk{from{transform:rotate(-16deg);}to{transform:rotate(16deg);}}
+.fx-sprite .fe-ear{transform-box:fill-box;transform-origin:90% 30%;animation:fe-ear .3s ease-in-out infinite alternate;}
+@keyframes fe-ear{from{transform:rotate(-5deg);}to{transform:rotate(6deg);}}
+.fx-sprite .fe-trunk{transform-box:fill-box;transform-origin:10% 95%;animation:fe-trunk .4s ease-in-out infinite alternate;}
+@keyframes fe-trunk{from{transform:rotate(-4deg);}to{transform:rotate(4deg);}}
+/* กามเทพ */
+.fx-sprite .fc-wing{transform-box:fill-box;transform-origin:95% 90%;animation:fc-flap .2s ease-in-out infinite alternate;}
+.fx-sprite .fc-wing-b{animation-delay:-.1s;}
+@keyframes fc-flap{from{transform:rotate(-18deg) scaleY(.85);}to{transform:rotate(12deg) scaleY(1);}}
+/* แม่มด */
+.fx-sprite .fw-bat{animation:fw-bat .16s ease-in-out infinite alternate;}
+@keyframes fw-bat{from{scale:1 1;}to{scale:1 .45;}}
+.fx-sprite .fw-cape,.fx-sprite .fw-hair{transform-box:fill-box;transform-origin:100% 30%;animation:fw-cape .25s ease-in-out infinite alternate;}
+@keyframes fw-cape{from{transform:skewY(-4deg) scaleX(.96);}to{transform:skewY(4deg) scaleX(1.04);}}
+.fx-sprite .fw-tail{transform-box:fill-box;transform-origin:100% 100%;animation:fd-whisk .4s ease-in-out infinite alternate;}
+/* ปีใหม่ */
+.fx-sprite .fn-banner{transform-box:fill-box;transform-origin:0 50%;animation:fn-wave .3s ease-in-out infinite alternate;}
+@keyframes fn-wave{from{transform:skewY(-2deg);}to{transform:skewY(2deg);}}
+.fx-sprite .fn-flame,.fx-sprite .fl-fire{transform-box:fill-box;transform-origin:50% 100%;animation:fn-flame .12s ease-in-out infinite alternate;}
+@keyframes fn-flame{from{transform:scale(.85);opacity:.85;}to{transform:scale(1.12);opacity:1;}}
+.fx-sprite .fl-lan{animation:fx-bob .8s ease-in-out infinite alternate;}
+@media (prefers-reduced-motion: reduce){.fx-layer{display:none;}}`;
+
+  function spline(pts) {
+    let d = `M ${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += ` C ${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6}, ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6}, ${p2[0]} ${p2[1]}`;
+    }
+    return d;
+  }
+  function drawHeart(ctx, x, y, r) {
+    ctx.beginPath(); ctx.moveTo(x, y + r * .9);
+    ctx.bezierCurveTo(x - r * 1.6, y - r * .2, x - r * .7, y - r * 1.4, x, y - r * .5);
+    ctx.bezierCurveTo(x + r * .7, y - r * 1.4, x + r * 1.6, y - r * .2, x, y + r * .9); ctx.fill();
+  }
+  function drawStar(ctx, x, y, r) { ctx.beginPath(); for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, rr = j % 2 ? r * .9 : r * 2.6; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.fill(); }
+  const MAX_PARTS = 140;
+
+  let playing = false;
+  function play(key, opts = {}) {
+    if (playing || !ACTORS[key]) return false;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    playing = true;
+    const dur = opts.duration || 1300;
+    if (!document.getElementById("fxCss")) { const st = document.createElement("style"); st.id = "fxCss"; st.textContent = CSS; document.head.appendChild(st); }
+    const W = window.innerWidth, H = window.innerHeight;
+    const layer = document.createElement("div"); layer.className = "fx-layer";
+    const cv = document.createElement("canvas"); cv.className = "fx-canvas";
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px";
+    layer.appendChild(cv);
+    const actors = ACTORS[key]().map((a) => {
+      const el = document.createElement("div"); el.className = "fx-actor";
+      const w = Math.min(W * a.w, a.max); el.style.width = w + "px"; el.innerHTML = a.svg;
+      layer.appendChild(el);
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", spline(a.route.map(([x, y]) => [x * W, y * H])));
+      return { ...a, el, w, h: w * a.vb[1] / a.vb[0], path, len: path.getTotalLength(), facing: 1, angle: 0 };
+    });
+    if (actors.some((a) => a.snow)) for (let i = 0; i < 18; i++) {
+      const s = document.createElement("i"); s.className = "fx-snow"; const size = 3 + Math.random() * 5;
+      s.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;--dx:${(Math.random() - .5) * 70}px;animation-duration:${1.4 + Math.random()}s;animation-delay:${Math.random() * .3}s`;
+      layer.appendChild(s);
+    }
+    document.body.appendChild(layer);
+    const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+    const parts = [];
+    const t0 = performance.now();
+    let lastBurst = 0, raf = 0;
+    const stop = () => { cancelAnimationFrame(raf); layer.classList.add("fade"); setTimeout(() => { layer.remove(); playing = false; }, 480); };
+    // สลับแอป/ปิดจอระหว่างเล่น → จบทันที ไม่ค้าง
+    const onHide = () => { if (document.hidden) { document.removeEventListener("visibilitychange", onHide); stop(); } };
+    document.addEventListener("visibilitychange", onHide);
+    function frame(now) {
+      const t = Math.min(1, (now - t0) / dur);
+      for (const a of actors) {
+        const L = a.len * t;
+        const p = a.path.getPointAtLength(L), q = a.path.getPointAtLength(Math.min(a.len, L + 4));
+        const dx = q.x - p.x, dy = q.y - p.y;
+        if (a.flip && Math.abs(dx) > .4) a.facing = dx >= 0 ? 1 : -1;
+        const dirX = a.flip ? a.facing : (dx >= 0 ? 1 : -1);
+        let ang = a.tilt ? Math.atan2(dy, Math.abs(dx)) * 180 / Math.PI * (a.flip ? a.facing : -1) : 0;
+        if (!a.flip && a.tilt) ang = Math.atan2(-dy, -dx) * 180 / Math.PI; // ภาพหันซ้ายอยู่แล้ว
+        ang = Math.max(-a.tilt, Math.min(a.tilt, ang || 0));
+        a.angle += (ang - a.angle) * .2;
+        const bob = a.bob ? Math.sin(now / 90) * a.bob : 0;
+        a.el.style.transform = `translate(${p.x - a.w / 2}px, ${p.y - a.h / 2 + bob}px) rotate(${a.angle}deg) scaleX(${a.flip ? a.facing : 1})`;
+        // อนุภาคตามหลัง/ด้านหน้า
+        const ex = p.x + a.emit.at[0] * a.w * dirX, ey = p.y + a.emit.at[1] * a.w;
+        if (t < 1 && parts.length < MAX_PARTS) {
+          const k = a.emit.kind;
+          for (let i = 0; i < (k === "water" ? 4 : 3); i++) {
+            const base = { x: ex + (Math.random() - .5) * 16, y: ey + (Math.random() - .5) * 12, life: 1, r: 1.5 + Math.random() * 2.8, k };
+            if (k === "water") Object.assign(base, { vx: dirX * (2 + Math.random() * 3), vy: -(1.5 + Math.random() * 2.5), g: .22 });
+            else if (k === "ember" || k === "ripple") Object.assign(base, { vx: (Math.random() - .5) * .8, vy: k === "ember" ? Math.random() * .8 + .2 : 0, g: 0 });
+            else Object.assign(base, { vx: -dirX * Math.random() * 1.4, vy: Math.random() * 1.4 - .2, g: .02 });
+            parts.push(base);
+          }
+        }
+        if (a.fireworks && t < .95 && now - lastBurst > 280) {
+          lastBurst = now;
+          const bx = Math.random() * W, by = H * (.1 + Math.random() * .5), col = ["#FFD23F", "#FF5C8A", "#6FD3FF", "#9BFF8A", "#FF8A1E"][Math.floor(Math.random() * 5)];
+          for (let i = 0; i < 22; i++) { const an = i / 22 * Math.PI * 2, sp = 2 + Math.random() * 1.5; parts.push({ x: bx, y: by, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, g: .03, life: 1, r: 2, k: "fw", c: col }); }
+        }
+      }
+      ctx.clearRect(0, 0, W, H);
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const s = parts[i]; s.x += s.vx; s.y += s.vy; s.vy += s.g; s.life -= s.k === "fw" ? .035 : .045;
+        if (s.life <= 0) { parts.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(0, s.life);
+        switch (s.k) {
+          case "spark": if (Math.random() < .3) { ctx.fillStyle = "#FFE27A"; drawStar(ctx, s.x, s.y, s.r); } else { ctx.fillStyle = "#FFF6D0"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.3); ctx.fill(); } break;
+          case "coins": ctx.fillStyle = s.r > 3 ? "#F2C14E" : "#FF4A4A"; ctx.beginPath(); ctx.ellipse(s.x, s.y, s.r * 1.3, s.r, .4, 0, 6.3); ctx.fill(); break;
+          case "water": ctx.fillStyle = "rgba(120,190,255,.9)"; ctx.beginPath(); ctx.ellipse(s.x, s.y, s.r * .8, s.r * 1.3, 0, 0, 6.3); ctx.fill(); break;
+          case "hearts": ctx.fillStyle = s.r > 3 ? "#FF4F8B" : "#FF9EC4"; drawHeart(ctx, s.x, s.y, s.r * 1.5); break;
+          case "magic": ctx.fillStyle = Math.random() < .5 ? "#B57CFF" : "#FF9A3C"; drawStar(ctx, s.x, s.y, s.r * .8); break;
+          case "ember": ctx.fillStyle = "#FFC15A"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * .8, 0, 6.3); ctx.fill(); break;
+          case "ripple": ctx.strokeStyle = "rgba(150,200,255,.8)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(s.x, s.y, s.r * 4 * (2 - s.life), s.r * (2 - s.life), 0, 0, 6.3); ctx.stroke(); break;
+          case "fw": ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.3); ctx.fill(); break;
+        }
+      }
+      ctx.globalAlpha = 1;
+      if (t < 1 || parts.length) raf = requestAnimationFrame(frame);
+      else { document.removeEventListener("visibilitychange", onHide); stop(); }
+    }
+    raf = requestAnimationFrame(frame);
+    return true;
+  }
+  const NAMES = { christmas: "คริสต์มาส", newyear: "ปีใหม่", cny: "ตรุษจีน", songkran: "สงกรานต์", valentine: "วาเลนไทน์", halloween: "ฮาโลวีน", loykrathong: "ลอยกระทง" };
+  return { current, play, NAMES };
+})();
+
+
+// ---------- เรียกเล่นอนิเมชันเทศกาลเมื่อหน้าล็อกอินปรากฏ ----------
+// ค่าเปิด/ปิด (settings/festival.enabled) อ่านได้โดยไม่ต้องล็อกอิน (ดู firestore.rules) และจำไว้ในเครื่องเผื่ออ่านไม่ได้
+let festivalIntroDone = false;
+function getFestivalEnabledCache() { try { const v = localStorage.getItem("festivalEnabled"); return v === null ? null : v === "1"; } catch (e) { return null; } }
+function setFestivalEnabledCache(v) { try { localStorage.setItem("festivalEnabled", v ? "1" : "0"); } catch (e) {} }
+async function fetchFestivalEnabled() {
+  try {
+    const snap = await Promise.race([getDoc(doc(db, "settings", "festival")), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1500))]);
+    const v = !(snap.exists() && snap.data().enabled === false);
+    setFestivalEnabledCache(v);
+    return v;
+  } catch (e) {
+    const c = getFestivalEnabledCache();
+    return c === null ? true : c;
+  }
+}
+async function maybePlayFestivalIntro() {
+  const key = Festival.current();
+  if (!key) return;
+  const enabled = await fetchFestivalEnabled();
+  if (!enabled) return;
+  const auth = document.getElementById("authScreen");
+  if (!auth || auth.classList.contains("hidden") || document.hidden) return; // ล็อกอินเข้าไปแล้ว/ไม่ได้ดูจออยู่ → ไม่ต้องเล่น
+  setTimeout(() => { if (!auth.classList.contains("hidden")) Festival.play(key); }, 250);
+}
+
 async function handleAuthUser(user) {
   clearCache();
   closeMobileSidebar(); // ออกจากระบบจากเมนูข้างบนมือถือ → ปิดเมนูไว้ ไม่ให้ค้างบังปุ่มหลังล็อกอินใหม่
   if (!user) {
-    document.getElementById("authScreen").classList.remove("hidden");
+    const authEl = document.getElementById("authScreen");
+    const wasHidden = authEl.classList.contains("hidden");
+    authEl.classList.remove("hidden");
     document.getElementById("appScreen").classList.add("hidden");
+    // เล่นครั้งเดียวต่อการเห็นหน้าล็อกอิน (เปิดแอปครั้งแรก หรือออกจากระบบแล้วกลับมาหน้านี้)
+    if (wasHidden || !festivalIntroDone) { festivalIntroDone = true; maybePlayFestivalIntro(); }
     return;
   }
   const userDoc = await getDoc(doc(db, "users", user.uid));
@@ -2776,7 +3492,13 @@ async function renderScheduleGrid() {
 document.getElementById("myScheduleMonthInput").onchange = renderMySchedule;
 document.getElementById("calendarMonthInput").onchange = renderCalendar;
 document.getElementById("compMonthInput").onchange = renderComp;
-document.getElementById("printCalendarBtn").onclick = () => window.print();
+document.getElementById("printCalendarBtn").onclick = async () => {
+  if (calUseListView()) {
+    calForceGrid = true; await renderCalendar();
+    window.print();
+    calForceGrid = false; renderCalendar();
+  } else window.print();
+};
 (function () {
   const cb = document.getElementById("calNoHighlightMe");
   try { cb.checked = localStorage.getItem("calNoHighlightMe") === "1"; } catch (e) {}
@@ -2819,69 +3541,148 @@ async function renderCalendar() {
   const firstDow = new Date(y, m - 1, 1).getDay();
   const todayStr = todayISO(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
 
-  const weekNames = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-  let head = weekNames.map((w) => `<div class="cal-head-cell">${w}</div>`).join("");
-
   const cells = [];
   for (let i = 0; i < firstDow; i++) cells.push(null);
   for (let d = 1; d <= numDays; d++) cells.push(d);
   while (cells.length % 7 !== 0) cells.push(null);
 
-  let body = "";
-  for (let w = 0; w < cells.length / 7; w++) {
-    for (let c = 0; c < 7; c++) {
-      const d = cells[w * 7 + c];
-      if (d === null) { body += `<div class="cal-cell cal-empty"></div>`; continue; }
-      const dateObj = new Date(y, m - 1, d);
-      const dow = dateObj.getDay();
+  const isPast = (d) => isPastShift(yyyyMm, d);
+  const isHol = (d) => !!holidaysMap[todayISO(y, m, d)];
+  // ชื่อในช่วงหนึ่งของวันหนึ่ง (ใช้ร่วมกันทั้งแบบตารางเดือน และแบบรายวัน) — คืน null ถ้าวันนั้นไม่มีเวรช่วงนี้
+  const shiftNames = (d, shiftIdx) => {
+    const dow = new Date(y, m - 1, d).getDay();
+    if (!isDutyShiftActive(shiftIdx, dow, isHol(d))) return null;
+    return groupAssignments
+      .map((ga) => ({ id: (ga.assignments[String(d)] || [])[shiftIdx], groupId: ga.groupId, groupName: ga.groupName }))
+      .filter((x) => x.id)
+      .map((x) => {
+        const label = escapeHtml(nicknameMap[x.id] || "?");
+        const isMe = currentStaffProfile && x.id === currentStaffProfile.id;
+        const swapped = swappedKeys.has(`${d}_${shiftIdx}_${x.id}`);
+        let clickable = false;
+        if (calMode && currentStaffProfile) {
+          if (!calPickedMine) clickable = isMe && !isPast(d);
+          else if (calMode === "swap") clickable = !isMe && !isPast(d);
+        }
+        const isPicked = calPickedMine && calPickedMine.day === d && calPickedMine.shift === shiftIdx && calPickedMine.staffId === x.id;
+        const cls = ["cal-name"];
+        if (isMe && !document.getElementById("calNoHighlightMe").checked) cls.push("cal-me");
+        if (swapped) cls.push("cal-swapped");
+        if (clickable) cls.push("cal-clickable");
+        if (isPicked) cls.push("cal-picked");
+        const dataAttrs = `data-day="${d}" data-shift="${shiftIdx}" data-staffid="${x.id}" data-name="${label}" data-groupid="${x.groupId}" data-groupname="${escapeHtml(x.groupName)}" data-yyyymm="${yyyyMm}"`;
+        return `<span class="${cls.join(" ")}" ${dataAttrs} ${swapped ? 'title="ได้เวรนี้จากการแลกเวร"' : ""}>${label}</span>`;
+      });
+  };
+  const shiftHtml = (d, s) => { const n = shiftNames(d, s); return n === null ? '<span class="calt-dash">-</span>' : (n.length ? n.join("") : '<span class="calt-dash">-</span>'); };
+
+  let html;
+  if (calUseListView()) {
+    // ---------- แบบรายวัน (มือถือ): วันละ 1 แถว คอลัมน์ ช่วง1/ช่วง2/ช่วง3 ----------
+    const t = (i) => SHIFT_TIMES[i].map((x) => x.replace(":", ".")).join("-");
+    html = `<table class="calt-list"><thead><tr><th class="d">วันที่</th>${[0, 1, 2].map((i) => `<th>ช่วง ${i + 1}<small>${t(i)}</small></th>`).join("")}</tr></thead><tbody>`;
+    for (let d = 1; d <= numDays; d++) {
+      const dow = new Date(y, m - 1, d).getDay();
       const iso = todayISO(y, m, d);
-      const isHoliday = !!holidaysMap[iso];
-      const dayNumClass = dow === 6 ? " sat" : (dow === 0 ? " sun" : "");
-      let rows = "";
-      for (let shiftIdx = 0; shiftIdx < 3; shiftIdx++) {
-        const active = isDutyShiftActive(shiftIdx, dow, isHoliday);
-        if (!active) { rows += `<div class="cal-shift-row cal-shift-${shiftIdx + 1} dash">-</div>`; continue; }
-        const isPast = isPastShift(yyyyMm, d);
-        const names = groupAssignments
-          .map((ga) => ({ id: (ga.assignments[String(d)] || [])[shiftIdx], groupId: ga.groupId, groupName: ga.groupName }))
-          .filter((x) => x.id)
-          .map((x) => {
-            const label = escapeHtml(nicknameMap[x.id] || "?");
-            const isMe = currentStaffProfile && x.id === currentStaffProfile.id;
-            const swapped = swappedKeys.has(`${d}_${shiftIdx}_${x.id}`);
-            let clickable = false;
-            if (calMode && currentStaffProfile) {
-              if (!calPickedMine) clickable = isMe && !isPast;
-              else if (calMode === "swap") clickable = !isMe && !isPast;
-            }
-            const isPicked = calPickedMine && calPickedMine.day === d && calPickedMine.shift === shiftIdx && calPickedMine.staffId === x.id;
-            const cls = ["cal-name"];
-            if (isMe && !document.getElementById("calNoHighlightMe").checked) cls.push("cal-me");
-            if (swapped) cls.push("cal-swapped");
-            if (clickable) cls.push("cal-clickable");
-            if (isPicked) cls.push("cal-picked");
-            const dataAttrs = `data-day="${d}" data-shift="${shiftIdx}" data-staffid="${x.id}" data-name="${escapeHtml(nicknameMap[x.id] || "?")}" data-groupid="${x.groupId}" data-groupname="${escapeHtml(x.groupName)}" data-yyyymm="${yyyyMm}"`;
-            const title = swapped ? "ได้เวรนี้จากการแลกเวร" : "";
-            return `<span class="${cls.join(" ")}" ${dataAttrs} ${title ? `title="${title}"` : ""}>${label}</span>`;
-          });
-        rows += `<div class="cal-shift-row cal-shift-${shiftIdx + 1}">${names.length ? names.join(" ") : "-"}</div>`;
-      }
-      body += `<div class="cal-cell">
-        <div class="cal-day${isHoliday ? " is-holiday" : ""}" ${isHoliday ? `title="${holidaysMap[iso]}"` : ""}>
-          <div class="cal-daynum${dayNumClass}${iso === todayStr ? " today" : ""}">${d}<span class="cal-dow-label">${THAI_DOW[dow]}</span></div>
-          ${isHoliday ? `<div class="cal-holiday-name">${holidaysMap[iso]}</div>` : ""}
-          ${rows}
-        </div>
-      </div>`;
+      const cls = [isHol(d) ? "hol" : "", dow === 6 ? "sat" : "", dow === 0 ? "sun" : "", dow === 0 && d > 1 ? "week-sep" : "", iso === todayStr ? "today" : ""].filter(Boolean).join(" ");
+      html += `<tr class="${cls}"><td class="d"><b>${d}</b><small>${THAI_DOW[dow]}</small>${isHol(d) ? `<span class="holname">${escapeHtml(holidaysMap[iso])}</span>` : ""}</td>`
+        + [0, 1, 2].map((sIdx) => `<td class="s">${shiftHtml(d, sIdx)}</td>`).join("") + `</tr>`;
     }
+    html += `</tbody></table>`;
+  } else {
+    // ---------- แบบตารางเดือน: ทุกสัปดาห์แบ่งเป็นแถว วันที่ / (วันหยุด) / ช่วง1 / ช่วง2 / ช่วง3 เส้นแบ่งตรงกันทั้งแถว ----------
+    html = `<table class="calt"><thead><tr>${["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"].map((w) => `<th>${w}</th>`).join("")}</tr></thead><tbody>`;
+    for (let w = 0; w < cells.length / 7; w++) {
+      const wk = cells.slice(w * 7, w * 7 + 7);
+      const td = (d, inner, extra = "") => d === null ? `<td class="empty"></td>` : `<td class="${isHol(d) ? "hol " : ""}${extra}">${inner}</td>`;
+      html += `<tr class="r-num">` + wk.map((d) => {
+        if (d === null) return td(d);
+        const iso = todayISO(y, m, d), dow = new Date(y, m - 1, d).getDay();
+        const dayNumClass = dow === 6 ? " sat" : (dow === 0 ? " sun" : "");
+        return td(d, `<span class="calt-num${dayNumClass}${iso === todayStr ? " today" : ""}"${isHol(d) ? ` title="${escapeHtml(holidaysMap[iso])}"` : ""}>${d}</span>`);
+      }).join("") + `</tr>`;
+      if (wk.some((d) => d && isHol(d))) html += `<tr class="r-hol">` + wk.map((d) => td(d, d && isHol(d) ? escapeHtml(holidaysMap[todayISO(y, m, d)]) : "")).join("") + `</tr>`;
+      for (let sIdx = 0; sIdx < 3; sIdx++) html += `<tr class="r-s r-s${sIdx + 1}">` + wk.map((d) => td(d, d === null ? "" : shiftHtml(d, sIdx))).join("") + `</tr>`;
+    }
+    html += `</tbody></table>`;
   }
 
   box.style.opacity = "";
-  box.innerHTML = `<div class="cal-grid"><div class="cal-head-row">${head}</div><div class="cal-body">${body}</div></div>
-    <p class="legend">ชื่อที่มีเครื่องหมาย ⇄ = ได้เวรนั้นมาจากการแลกเวรที่อนุมัติแล้ว (ดูรายละเอียดที่เมนู "ประวัติการแลกเวร")${currentStaffProfile ? " · ชื่อของคุณจะไฮไลท์สีส้ม" : ""}</p>`;
+  box.className = "";
+  box.innerHTML = html + `<p class="legend">ชื่อที่มีเครื่องหมาย ⇄ = ได้เวรนั้นมาจากการแลกเวรที่อนุมัติแล้ว (ดูรายละเอียดที่เมนู "ประวัติการแลกเวร")${currentStaffProfile ? " · ชื่อของคุณจะไฮไลท์สีส้ม" : ""}</p>`;
+  fitCalendarNames();
   box.querySelectorAll(".cal-name").forEach((el) => { el.onclick = () => onCalNameClick(el); });
   updateCalModeBanner();
 }
+
+// ---------- แผงตั้งค่าอนิเมชันเทศกาล (แอดมิน) ----------
+async function renderFestivalPanel() {
+  const cb = document.getElementById("festivalEnabledCb");
+  if (!cb) return;
+  const sel = document.getElementById("festivalPreviewSel");
+  if (!sel.options.length) sel.innerHTML = Object.entries(Festival.NAMES).map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+  const now = Festival.current();
+  document.getElementById("festivalNowText").textContent = now ? `ตอนนี้อยู่ในช่วง: ${Festival.NAMES[now]}` : "ตอนนี้ไม่อยู่ในช่วงเทศกาล";
+  if (now) sel.value = now;
+  try {
+    const snap = await getDoc(doc(db, "settings", "festival"));
+    cb.checked = !(snap.exists() && snap.data().enabled === false);
+  } catch (e) { cb.checked = getFestivalEnabledCache() !== false; }
+  setFestivalEnabledCache(cb.checked);
+}
+document.getElementById("festivalEnabledCb").addEventListener("change", async (e) => {
+  const cb = e.target, v = cb.checked;
+  try { await setDoc(doc(db, "settings", "festival"), { enabled: v }, { merge: true }); setFestivalEnabledCache(v); }
+  catch (err) { cb.checked = !v; alert("บันทึกไม่สำเร็จ: " + friendlyError(err)); }
+});
+document.getElementById("festivalPreviewBtn").addEventListener("click", () => {
+  Festival.play(document.getElementById("festivalPreviewSel").value);
+});
+
+// ---------- มุมมองปฏิทิน (มือถือ): "ตารางเดือน" หรือ "รายวัน" — จำค่าที่เลือกไว้ในเครื่อง ----------
+let calForceGrid = false; // ตอนสั่งพิมพ์ ใช้ตารางเดือนเสมอ
+function getCalViewPref() { try { return localStorage.getItem("calViewMode") === "list" ? "list" : "grid"; } catch (e) { return "grid"; } }
+function calUseListView() { return !calForceGrid && isMobileView() && getCalViewPref() === "list"; }
+function updateCalViewToggle() {
+  const v = getCalViewPref();
+  document.querySelectorAll(".cal-view-btn").forEach((b) => b.classList.toggle("active", b.dataset.calview === v));
+}
+document.querySelectorAll(".cal-view-btn").forEach((b) => b.addEventListener("click", () => {
+  try { localStorage.setItem("calViewMode", b.dataset.calview); } catch (e) {}
+  updateCalViewToggle();
+  renderCalendar();
+}));
+updateCalViewToggle();
+
+// ย่อตัวอักษรชื่อในตารางเดือน ให้ชื่อทุกคนในช่วงเดียวกันอยู่บรรทัดเดียว (ใช้ขนาดเดียวกันทั้งเดือน ดูเป็นระเบียบ)
+// แบบรายวัน: ย่อเฉพาะช่องที่ยาวเกิน
+function fitCalendarNames() {
+  const box = document.getElementById("calendarBox");
+  if (!box) return;
+  const grid = box.querySelector("table.calt");
+  if (grid) {
+    const tds = [...grid.querySelectorAll("tr.r-s td:not(.empty)")];
+    // ชื่อวันหยุด ใช้ขนาดเดียวกับชื่อพนักงานเสมอ ดูเป็นชุดเดียวกัน
+    const hols = [...grid.querySelectorAll("tr.r-hol td:not(.empty)")];
+    tds.concat(hols).forEach((t) => t.style.fontSize = "");
+    if (!tds.length || !tds[0].clientWidth) return; // หน้ายังไม่แสดง (ซ่อนอยู่) — ไว้ปรับตอนเปิดหน้า
+    const over = () => tds.some((t) => t.scrollWidth > t.clientWidth + 0.5);
+    if (!over()) return;
+    let size = parseFloat(getComputedStyle(tds[0]).fontSize) || 13;
+    while (over() && size > 5) { size -= 0.25; tds.concat(hols).forEach((t) => t.style.fontSize = size + "px"); }
+    return;
+  }
+  box.querySelectorAll("table.calt-list td.s").forEach((t) => {
+    t.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(t).fontSize) || 14;
+    while (t.scrollWidth > t.clientWidth + 0.5 && size > 8) { size -= 0.25; t.style.fontSize = size + "px"; }
+  });
+}
+let _calFitTimer = null;
+window.addEventListener("resize", () => { clearTimeout(_calFitTimer); _calFitTimer = setTimeout(fitCalendarNames, 150); });
+// พิมพ์: ใช้ขนาดตัวอักษรตามหน้ากระดาษ (ไม่ใช้ขนาดที่ย่อไว้สำหรับจอ) แล้วค่อยย่อกลับหลังพิมพ์
+window.addEventListener("beforeprint", () => { document.querySelectorAll("#calendarBox td").forEach((t) => t.style.fontSize = ""); });
+window.addEventListener("afterprint", () => fitCalendarNames());
 
 // ---------- แลกเวร/ฝากเวรโดยจิ้มเลือกจากปฏิทินเวร (อีกช่องทางนอกจากฟอร์มแบบดรอปดาวน์) ----------
 function updateCalModeBanner() {
