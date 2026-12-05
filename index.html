@@ -1657,15 +1657,27 @@ async function changeStaffEmpId(st, newEmpId) {
     return false;
   }
   const oldEmpId = String(st.empId ?? "").trim();
+  // รายชื่อนี้ยังไม่ผูกบัญชี แต่มีคนสมัคร/มีบัญชีที่ใช้รหัสนี้อยู่แล้ว (เช่น เพิ่งใส่รหัสให้ทีหลัง) → ผูกให้เลย
+  let linkUser = null;
+  if (!st.linkedUid) {
+    try {
+      const users = await loadAllUsers();
+      const cands = users.filter((u) => u.empId != null && String(u.empId).trim() === newEmpId && !["pending", "rejected"].includes(u.role)
+        && !everyone.some((x) => x.id !== st.id && x.linkedUid === u.uid));
+      if (cands.length === 1) linkUser = cands[0];
+    } catch (e) {}
+  }
   if (!confirm(`เปลี่ยนรหัสพนักงานของ ${st.name}\nจาก ${oldEmpId || "(ว่าง)"} เป็น ${newEmpId} ?` +
-      (st.linkedUid ? "\n\nคนนี้สมัครสมาชิกแล้ว ระบบจะแก้รหัสในบัญชีผู้ใช้ให้ตรงกันด้วย (ล็อกอินด้วยอีเมล/รหัสผ่านเดิมได้ตามปกติ)" : ""))) return false;
+      (st.linkedUid ? "\n\nคนนี้สมัครสมาชิกแล้ว ระบบจะแก้รหัสในบัญชีผู้ใช้ให้ตรงกันด้วย (ล็อกอินด้วยอีเมล/รหัสผ่านเดิมได้ตามปกติ)" : "") +
+      (linkUser ? `\n\nพบบัญชีที่ใช้รหัสนี้อยู่แล้ว (${linkUser.email || "ไม่มีข้อมูลอีเมล"}) ระบบจะผูกบัญชีนี้กับรายชื่อให้เลย` : ""))) return false;
   try {
     let userExists = false;
     if (st.linkedUid) { try { userExists = (await getDoc(doc(db, "users", st.linkedUid))).exists(); } catch (e) {} }
     const batch = writeBatch(db);
-    batch.update(doc(db, "staff", st.id), { empId: newEmpId });
+    batch.update(doc(db, "staff", st.id), linkUser ? { empId: newEmpId, linkedUid: linkUser.uid } : { empId: newEmpId });
     if (userExists) batch.update(doc(db, "users", st.linkedUid), { empId: newEmpId });
     await batch.commit();
+    if (linkUser) st.linkedUid = linkUser.uid;
     if (currentStaffProfile && currentStaffProfile.id === st.id) currentStaffProfile.empId = newEmpId;
     return true;
   } catch (e) {
@@ -2687,8 +2699,9 @@ async function handleAuthUser(user) {
       if (found) { currentStaffProfile = { ...found, groupName: g.name }; break; }
     }
   }
-  // แอดมินที่ยังไม่ได้ผูกกับรายชื่อพนักงาน: ผูกให้อัตโนมัติ เพื่อให้คนอื่นส่งคำขอแลกเวรมาหาได้
-  if (currentRole === "admin" && currentStaffProfile && !currentStaffProfile.linkedUid) {
+  // บัญชีที่ตรงกับรายชื่อพนักงาน (รหัสตรงกัน) แต่รายชื่อยังไม่ได้ผูก เช่น แอดมินเพิ่งใส่รหัสให้ทีหลัง:
+  // ผูกให้อัตโนมัติตอนเข้าแอป เพื่อให้คนอื่นส่งคำขอแลกเวร/ฝากเวรมาหาได้ (กฎ Firestore อนุญาตให้ผูกกับตัวเองได้ครั้งเดียว)
+  if (currentStaffProfile && !currentStaffProfile.linkedUid) {
     try {
       await updateDoc(doc(db, "staff", currentStaffProfile.id), { linkedUid: user.uid });
       currentStaffProfile.linkedUid = user.uid;
@@ -3003,7 +3016,7 @@ async function renderStaffList() {
       const v = inp.value.trim();
       if (v === oldVal) { inp.value = oldVal; return; }
       const ok = await changeStaffEmpId(st, v);
-      if (ok) { st.empId = v; inp.value = v; } else inp.value = oldVal;
+      if (ok) { st.empId = v; inp.value = v; if (st.linkedUid) renderStaffList(); } else inp.value = oldVal;
     };
   });
   box.querySelectorAll(".department-input").forEach((inp) => {
