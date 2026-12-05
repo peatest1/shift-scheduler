@@ -106,6 +106,7 @@ html{-webkit-tap-highlight-color:transparent;}
 .sidebar-foot{margin-top:auto;padding:16px 20px 0;border-top:1px solid rgba(255,255,255,.12);}
 .sidebar-foot .btn-ghost{color:#fff;border-color:rgba(255,255,255,.35);}
 .sidebar-foot .btn-ghost:hover{border-color:#fff;}
+.sidebar-foot #systemSettingsBtn.active{background:rgba(255,255,255,.14);border-color:#fff;}
 .who{font-size:12px;color:#B9C7C3;margin-bottom:10px;}
 .main{flex:1;padding:32px 36px;width:100%;}
 /* แตะปุ่ม/เมนูแล้วตอบสนองทันที (ไม่รอเช็กดับเบิลแทป) */
@@ -679,12 +680,12 @@ body.printing-form #printFormArea{display:block;}
     <div class="nav-item staff-only" data-view="myschedule">ตารางเวรของฉัน</div>
     <div class="nav-item" data-view="swap">แลกเวร<span class="nav-badge" id="swapBadge"></span></div>
     <div class="nav-item admin-only" data-view="schedule">จัดตารางเวร</div>
-    <div class="nav-item admin-only" data-view="staff">จัดการพนักงาน<span class="nav-badge" id="userApprovalBadge"></span></div>
+    <div class="nav-item admin-only" data-view="staff">จัดการพนักงาน</div>
     <div class="nav-item admin-only" data-view="holidays">ปฏิทิน / วันหยุด</div>
     <div class="nav-item" data-view="comp">ค่าตอบแทน</div>
     <div class="sidebar-foot">
       <div class="who" id="whoBox">กำลังโหลด...</div>
-      <button class="btn btn-ghost btn-small admin-only" id="systemSettingsBtn" style="width:100%;margin-bottom:8px;">⚙️ ตั้งค่าระบบ</button>
+      <button class="btn btn-ghost btn-small admin-only" id="systemSettingsBtn" style="width:100%;margin-bottom:8px;">⚙️ ตั้งค่าระบบ<span class="nav-badge" id="userApprovalBadge"></span></button>
       <button class="btn btn-ghost btn-small" id="logoutBtn" style="width:100%;">ออกจากระบบ</button>
     </div>
   </nav>
@@ -727,18 +728,34 @@ body.printing-form #printFormArea{display:block;}
       </details>
     </section>
 
+    <section class="view" id="view-settings">
+      <div class="page-head"><div><h2>⚙️ ตั้งค่าระบบ</h2><p>บัญชีผู้ใช้ สิทธิ์ และการตั้งค่าทั่วไปของระบบ (เฉพาะแอดมิน)</p></div></div>
+
+      <div class="panel" id="usersPanelDetails">
+        <h3>👤 บัญชีผู้ใช้และสิทธิ์ <span class="nav-badge" id="userApprovalBadge2"></span></h3>
+        <div id="usersBox" class="empty-hint">กำลังโหลด...</div>
+      </div>
+
+      <div class="panel">
+        <h3>🎉 อนิเมชันเทศกาลหน้าล็อกอิน</h3>
+        <div class="set-row">
+          <div class="hint">ช่วงเทศกาล มีภาพวิ่งผ่านหน้าล็อกอิน 1 ครั้ง (~1.3 วินาที) · คนที่ล็อกอินค้างไว้จะไม่เห็น</div>
+          <label class="set-switch"><input type="checkbox" id="festivalEnabledCb"><span></span></label>
+        </div>
+        <div class="hint" id="festivalNowText" style="margin-top:8px;"></div>
+        <div style="display:flex;align-items:center;margin-top:10px;gap:8px;max-width:460px;">
+          <div class="field" style="flex:1;margin:0;"><select id="festivalPreviewSel"></select></div>
+          <button class="btn btn-ghost" id="festivalPreviewBtn" type="button" style="width:auto;white-space:nowrap;">▶ ดูตัวอย่าง</button>
+        </div>
+        <details style="margin-top:10px;"><summary class="hint" style="cursor:pointer;">ดูช่วงวันที่ของแต่ละเทศกาล</summary>
+          <div class="hint" style="margin-top:6px;line-height:1.7;">คริสต์มาส 20–26 ธ.ค. · ปีใหม่ 27 ธ.ค.–3 ม.ค. · ตรุษจีน 3 วันก่อน–4 วันหลังวันตรุษจีน · วาเลนไทน์ 10–14 ก.พ. · สงกรานต์ 10–16 เม.ย. · ฮาโลวีน 25–31 ต.ค. · ลอยกระทง 2 วันก่อน–วันลอยกระทง</div>
+        </details>
+      </div>
+    </section>
+
     <section class="view" id="view-staff">
       <div class="page-head"><div><h2>จัดการพนักงาน</h2><p>เพิ่ม / ลบ / เลื่อนลำดับพนักงานแต่ละกลุ่มเวร</p></div></div>
 
-      <details class="panel opt-panel" id="usersPanelDetails">
-        <summary>👤 บัญชีผู้ใช้และสิทธิ์ <span class="nav-badge" id="userApprovalBadge2"></span></summary>
-        <div class="opt-body"><div id="usersBox" class="empty-hint">กำลังโหลด...</div></div>
-      </details>
-
-      <details class="panel opt-panel" id="overviewPanelDetails">
-        <summary>📊 ภาพรวมเวรประจำเดือน</summary>
-        <div class="opt-body"><div id="overviewPanel">กำลังโหลดข้อมูล...</div></div>
-      </details>
 
       <div class="group-tabs" id="staffGroupTabs"></div>
       <div class="panel">
@@ -1953,6 +1970,7 @@ document.getElementById("mobileMenuBtn").onclick = openMobileSidebar;
 document.getElementById("sidebarBackdrop").onclick = closeMobileSidebar;
 function switchView(name) {
   document.querySelectorAll(".nav-item").forEach((i) => i.classList.toggle("active", i.dataset.view === name));
+  const sb = document.getElementById("systemSettingsBtn"); if (sb) sb.classList.toggle("active", name === "settings");
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
   // เปลี่ยนเมนูแล้วเลื่อนกลับขึ้นบนสุด (เดิมค้างตำแหน่งเลื่อนของหน้าก่อน ทำให้ดูเหมือนจอว่าง/ค้าง)
   if (currentViewName !== name) {
@@ -1971,11 +1989,11 @@ function renderViewContent(name) {
     renderSwapView();
   }
   if (name === "staff") {
-    renderOverview(); renderUsersPanel();
     // เปิดหน้านี้ครั้งแรก (lazy) ค่อยสร้างตารางพนักงานของกลุ่มแรก แทนที่จะสร้างค้างไว้ตั้งแต่ตอนล็อกอิน
     if (!activeStaffGroupId && allGroups.length) onStaffTabSelect(allGroups[0].id);
   }
   if (name === "comp") renderComp();
+  if (name === "settings" && currentRole === "admin") { renderUsersPanel(); renderFestivalSettings(); }
   if (name === "schedule") {
     // เปิดหน้า "จัดตารางเวร" ครั้งแรก (lazy) ค่อยสร้างตารางเวรของกลุ่มแรก (ตารางนี้ใหญ่มาก สร้างค้างไว้ตั้งแต่ล็อกอินทำให้ DOM หนักโดยไม่จำเป็น)
     if (!activeScheduleGroupId && allGroups.length) onScheduleTabSelect(allGroups[0].id);
@@ -2724,7 +2742,6 @@ async function refreshUserApprovalBadge() {
   try {
     const n = (await loadAllUsers()).filter((u) => u.role === "pending").length;
     ["userApprovalBadge", "userApprovalBadge2"].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = n ? String(n) : ""; });
-    if (n) document.getElementById("usersPanelDetails").open = true;
   } catch (e) { /* อ่านรายชื่อผู้ใช้ไม่ได้ (ยังไม่ได้อัปเดต Rules) — ไม่ร้ายแรง */ }
 }
 async function renderUsersPanel() {
@@ -2855,29 +2872,6 @@ function isMobileView() { return mobileMQ.matches; }
 // ==========================================================================
 // 9) ภาพรวม
 // ==========================================================================
-async function renderOverview() {
-  const box = document.getElementById("overviewPanel");
-  if (!allGroups.length) allGroups = await getGroups();
-  let rows = "";
-  for (const g of allGroups) {
-    const staff = filterActiveStaff(await getStaffByGroup(g.id));
-    const slotLabel = isDutyRosterGroup(g) ? "2-3 ช่วง/วัน (วันธรรมดา 2, วันหยุด/เสาร์-อาทิตย์ 3)" : `${g.slotsPerDay} ช่วง/วัน`;
-    rows += `<tr><td class="name-cell">${g.name}</td><td>${staff.length} คน</td><td>${slotLabel}</td></tr>`;
-  }
-  if (isMobileView()) {
-    let cards = "";
-    for (const g of allGroups) {
-      const staff = filterActiveStaff(await getStaffByGroup(g.id));
-      const slotLabel = isDutyRosterGroup(g) ? "วันธรรมดา 2 ช่วง · เสาร์-อาทิตย์/วันหยุด 3 ช่วง" : `${g.slotsPerDay} ช่วง/วัน`;
-      cards += `<div class="m-card"><div class="m-card-head"><strong class="m-title">${escapeHtml(g.name)}</strong><span class="tag">${staff.length} คน</span></div>
-        <div class="m-row"><span class="m-label">ช่วงเวร/วัน</span><span>${slotLabel}</span></div></div>`;
-    }
-    box.innerHTML = cards;
-    return;
-  }
-  box.innerHTML = `<table><thead><tr><th style="text-align:left;">กลุ่มเวร</th><th>จำนวนพนักงาน</th><th>ช่วงเวร/วัน</th></tr></thead><tbody>${rows}</tbody></table>`;
-}
-
 // ==========================================================================
 // 10) จัดการพนักงาน
 // ==========================================================================
@@ -3631,44 +3625,23 @@ async function renderCalendar() {
   updateCalModeBanner();
 }
 
-// ---------- หน้าต่าง "ตั้งค่าระบบ" (แอดมิน) — ตอนนี้มีเรื่องอนิเมชันเทศกาล ----------
-async function openSystemSettings() {
-  closeMobileSidebar();
+// ---------- หน้า "ตั้งค่าระบบ" (แอดมิน): บัญชีผู้ใช้และสิทธิ์ + อนิเมชันเทศกาล ----------
+async function renderFestivalSettings() {
+  const sel = document.getElementById("festivalPreviewSel"), cb = document.getElementById("festivalEnabledCb");
   const now = Festival.current();
-  const wrap = document.createElement("div"); wrap.className = "modal-overlay";
-  wrap.innerHTML = `<div class="modal-box" style="max-width:460px;">
-    <h3 style="margin-top:0;">⚙️ ตั้งค่าระบบ</h3>
-    <div class="set-sec">
-      <div class="set-row">
-        <div><b>🎉 อนิเมชันเทศกาลหน้าล็อกอิน</b><div class="hint">ช่วงเทศกาล มีภาพวิ่งผ่านหน้าล็อกอิน 1 ครั้ง (~1.3 วิ)</div></div>
-        <label class="set-switch"><input type="checkbox" id="festivalEnabledCb"><span></span></label>
-      </div>
-      <div class="hint" style="margin-top:8px;">${now ? `ตอนนี้อยู่ในช่วง: <b>${Festival.NAMES[now]}</b>` : "ตอนนี้ไม่อยู่ในช่วงเทศกาล"}</div>
-      <div style="display:flex;align-items:center;margin-top:10px;gap:8px;">
-        <div class="field" style="flex:1;margin:0;"><select id="festivalPreviewSel">${Object.entries(Festival.NAMES).map(([k, n]) => `<option value="${k}"${k === now ? " selected" : ""}>${n}</option>`).join("")}</select></div>
-        <button class="btn btn-ghost" id="festivalPreviewBtn" type="button" style="width:auto;white-space:nowrap;">▶ ดูตัวอย่าง</button>
-      </div>
-      <details style="margin-top:10px;"><summary class="hint" style="cursor:pointer;">ดูช่วงวันที่ของแต่ละเทศกาล</summary>
-        <div class="hint" style="margin-top:6px;line-height:1.7;">คริสต์มาส 20–26 ธ.ค. · ปีใหม่ 27 ธ.ค.–3 ม.ค. · ตรุษจีน 3 วันก่อน–4 วันหลังวันตรุษจีน · วาเลนไทน์ 10–14 ก.พ. · สงกรานต์ 10–16 เม.ย. · ฮาโลวีน 25–31 ต.ค. · ลอยกระทง 2 วันก่อน–วันลอยกระทง</div>
-      </details>
-    </div>
-    <div class="modal-actions"><button class="btn btn-primary" id="sysSetClose" style="width:auto;">ปิด</button></div>
-  </div>`;
-  document.body.appendChild(wrap);
-  const close = () => wrap.remove();
-  wrap.addEventListener("click", (e) => { if (e.target === wrap) close(); });
-  wrap.querySelector("#sysSetClose").onclick = close;
-  const cb = wrap.querySelector("#festivalEnabledCb");
+  if (!sel.options.length) sel.innerHTML = Object.entries(Festival.NAMES).map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+  if (now) sel.value = now;
+  document.getElementById("festivalNowText").innerHTML = now ? `ตอนนี้อยู่ในช่วง: <b>${Festival.NAMES[now]}</b>` : "ตอนนี้ไม่อยู่ในช่วงเทศกาล";
   cb.checked = getFestivalEnabledCache() !== false;
   try { const snap = await getDoc(doc(db, "settings", "festival")); cb.checked = !(snap.exists() && snap.data().enabled === false); setFestivalEnabledCache(cb.checked); } catch (e) {}
-  cb.onchange = async () => {
-    const v = cb.checked;
-    try { await setDoc(doc(db, "settings", "festival"), { enabled: v }, { merge: true }); setFestivalEnabledCache(v); }
-    catch (err) { cb.checked = !v; alert("บันทึกไม่สำเร็จ: " + friendlyError(err)); }
-  };
-  wrap.querySelector("#festivalPreviewBtn").onclick = () => Festival.play(wrap.querySelector("#festivalPreviewSel").value);
 }
-document.getElementById("systemSettingsBtn").addEventListener("click", openSystemSettings);
+document.getElementById("festivalEnabledCb").addEventListener("change", async (e) => {
+  const cb = e.target, v = cb.checked;
+  try { await setDoc(doc(db, "settings", "festival"), { enabled: v }, { merge: true }); setFestivalEnabledCache(v); }
+  catch (err) { cb.checked = !v; alert("บันทึกไม่สำเร็จ: " + friendlyError(err)); }
+});
+document.getElementById("festivalPreviewBtn").addEventListener("click", () => Festival.play(document.getElementById("festivalPreviewSel").value));
+document.getElementById("systemSettingsBtn").addEventListener("click", () => { closeMobileSidebar(); switchView("settings"); });
 
 // ---------- มุมมองปฏิทิน (มือถือ): "ตารางเดือน" หรือ "รายวัน" — จำค่าที่เลือกไว้ในเครื่อง ----------
 let calForceGrid = false; // ตอนสั่งพิมพ์ ใช้ตารางเดือนเสมอ
