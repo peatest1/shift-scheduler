@@ -104,6 +104,8 @@ html{-webkit-tap-highlight-color:transparent;}
 .nav-item:hover{background:rgba(255,255,255,.06);}
 .nav-item.active{color:#fff;border-left-color:var(--amber-500);background:rgba(255,255,255,.08);font-weight:600;}
 .sidebar-foot{margin-top:auto;padding:16px 20px 0;border-top:1px solid rgba(255,255,255,.12);}
+.sidebar-foot .btn-ghost{color:#fff;border-color:rgba(255,255,255,.35);}
+.sidebar-foot .btn-ghost:hover{border-color:#fff;}
 .who{font-size:12px;color:#B9C7C3;margin-bottom:10px;}
 .main{flex:1;padding:32px 36px;width:100%;}
 /* แตะปุ่ม/เมนูแล้วตอบสนองทันที (ไม่รอเช็กดับเบิลแทป) */
@@ -177,7 +179,17 @@ select.cell-select{font-family:inherit;font-size:12px;border:1px solid var(--lin
 table.calt{width:100%;border-collapse:collapse;table-layout:fixed;}
 .calt th{background:var(--teal-900);color:#fff;padding:10px 4px;font-size:15px;font-weight:700;letter-spacing:.5px;text-align:center;}
 .calt td{border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;vertical-align:middle;padding:0 2px;}
-.calt tr.r-num td{border-top:2px solid #C9C1AE;padding:5px 5px 0;}
+.calt tr.r-num td{border-top:2px solid #C9C1AE;padding:4px 2px;background:#EFEAE0;vertical-align:top;}
+.calt tr.r-num td.empty{background:#8C8C8C;border-color:#8C8C8C;}
+.calt tr.r-num td.dn-sat{background:#CFE3F2;}
+.calt tr.r-num td.dn-sun{background:#F3D2CB;}
+.calt tr.r-num td.dn-hol{background:var(--amber-500);}
+.calt tr.r-num td.dn-today{box-shadow:inset 0 0 0 3px var(--teal-500);}
+.calt-dn{font-weight:800;font-size:18px;line-height:1.2;color:#101613;}
+.calt td.dn-sat .calt-dn{color:#0B3D39;}
+.calt td.dn-sun .calt-dn{color:#7A281A;}
+.calt td.dn-hol .calt-dn{color:#fff;}
+.calt-hn{font-size:14px;font-weight:700;line-height:1.15;color:#fff;margin-top:1px;white-space:nowrap;overflow:hidden;}
 .calt tr.r-s3 td{border-bottom:1px solid var(--line);}
 .calt-num{display:block;font-weight:800;font-size:18px;padding:4px 0;background:#EFEAE0;color:#101613;}
 .calt-num.sat{background:#CFE3F2;color:#0B3D39;}
@@ -221,18 +233,25 @@ table.calt-list{width:100%;border-collapse:collapse;table-layout:fixed;}
 @media (max-width:860px){
   .cal-viewtoggle{display:flex;}
   .calt th{font-size:10.5px;padding:6px 1px;letter-spacing:0;}
-  .calt tr.r-num td{padding:2px 1px 0;}
+  .calt tr.r-num td{padding:2px 1px;}
+  .calt-dn{font-size:12.5px;}
+  .calt tr.r-num td.dn-today{box-shadow:inset 0 0 0 2px var(--teal-500);}
+  .calt-hn{font-size:11px;}
   .calt-num{font-size:12.5px;padding:2px 0;}
   .calt-num.today{outline-width:2px;outline-offset:-2px;}
   .calt tr.r-hol td{font-size:11px;line-height:1.15;padding:1px 1px 2px;overflow-wrap:anywhere;}
-  .calt tr.r-s td{font-size:11px;padding:3px 1px;}
+  .calt tr.r-s td{font-size:13px;padding:4px 1px;letter-spacing:-.01em;}
+  .panel.cal-panel{padding:8px 3px;}
+  .calt .cal-name + .cal-name{margin-left:.22em;}
   .calt .cal-name.cal-me{padding:0 2px;border-radius:2px;}
 }
 @media print{
   .cal-viewtoggle{display:none !important;}
   .calt tr.r-s td{font-size:10.5px !important;padding:1.5px 2px;line-height:1.3;}
   .calt th{font-size:11px;padding:4px 2px;}
-  .calt tr.r-num td{padding:2px 3px 0;}
+  .calt tr.r-num td{padding:1px 2px;}
+  .calt-dn{font-size:13px;}
+  .calt-hn{font-size:10.5px !important;line-height:1.1;white-space:normal;}
   .calt-num{font-size:13px;padding:1px 0;}
   .calt tr.r-hol td{font-size:10.5px !important;padding:0 2px 1px;line-height:1.1;}
 }
@@ -400,6 +419,15 @@ body.printing-form #printFormArea{display:block;}
 .modal-box{background:#fff;border-radius:6px;max-width:440px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);max-height:90vh;overflow:auto;}
 .modal-box h3{margin-bottom:14px;}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.set-sec{border:1px solid var(--line);border-radius:6px;padding:12px;}
+.hint{font-size:13px;color:var(--ink-soft);line-height:1.5;}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.set-switch{position:relative;width:50px;height:28px;flex:none;cursor:pointer;}
+.set-switch input{opacity:0;width:0;height:0;position:absolute;}
+.set-switch span{position:absolute;inset:0;background:#C9C1AE;border-radius:28px;transition:.2s;}
+.set-switch span::before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.set-switch input:checked + span{background:var(--teal-500);}
+.set-switch input:checked + span::before{transform:translateX(22px);}
 
 /* ---------- mobile responsiveness ---------- */
 .mobile-topbar{display:none;}
@@ -653,6 +681,7 @@ body.printing-form #printFormArea{display:block;}
     <div class="nav-item" data-view="comp">ค่าตอบแทน</div>
     <div class="sidebar-foot">
       <div class="who" id="whoBox">กำลังโหลด...</div>
+      <button class="btn btn-ghost btn-small admin-only" id="systemSettingsBtn" style="width:100%;margin-bottom:8px;">⚙️ ตั้งค่าระบบ</button>
       <button class="btn btn-ghost btn-small" id="logoutBtn" style="width:100%;">ออกจากระบบ</button>
     </div>
   </nav>
@@ -687,7 +716,7 @@ body.printing-form #printFormArea{display:block;}
       </div>
       <div class="cal-mode-banner hidden no-print" id="calModeBanner"></div>
       <p class="cal-print-title" id="calPrintTitle"></p>
-      <div class="panel scroll-x"><div id="calendarBox" class="empty-hint">เลือกเดือนเพื่อดูปฏิทินเวร</div></div>
+      <div class="panel scroll-x cal-panel"><div id="calendarBox" class="empty-hint">เลือกเดือนเพื่อดูปฏิทินเวร</div></div>
 
       <details class="panel opt-panel no-print" id="swapHistoryPanel">
         <summary>📜 ประวัติการแลกเวร <span class="opt-count">(อนุมัติแล้ว เรียงล่าสุดก่อน — สมาชิกทุกคนเห็นเหมือนกัน)</span></summary>
@@ -701,22 +730,6 @@ body.printing-form #printFormArea{display:block;}
       <details class="panel opt-panel" id="usersPanelDetails">
         <summary>👤 บัญชีผู้ใช้และสิทธิ์ <span class="nav-badge" id="userApprovalBadge2"></span></summary>
         <div class="opt-body"><div id="usersBox" class="empty-hint">กำลังโหลด...</div></div>
-      </details>
-
-      <details class="panel opt-panel admin-only" id="festivalPanel">
-        <summary>🎉 อนิเมชันเทศกาลหน้าล็อกอิน</summary>
-        <div class="opt-body">
-          <label style="display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="festivalEnabledCb" style="width:20px;height:20px;"> เปิดอนิเมชันช่วงเทศกาล
-          </label>
-          <p class="hint" style="margin-top:6px;">เปิดไว้ = ตอนมีคนเปิดหน้าล็อกอินในช่วงเทศกาล จะมีภาพวิ่งผ่านจอ 1 ครั้ง (~1.3 วินาที) แล้วหายไป · คนที่ล็อกอินค้างไว้จะไม่เห็น</p>
-          <p class="hint" id="festivalNowText"></p>
-          <p class="hint">ช่วงวันที่: คริสต์มาส 20–26 ธ.ค. · ปีใหม่ 27 ธ.ค.–3 ม.ค. · วาเลนไทน์ 10–14 ก.พ. · ตรุษจีน 3 วันก่อน–4 วันหลังวันตรุษจีน · สงกรานต์ 10–16 เม.ย. · ฮาโลวีน 25–31 ต.ค. · ลอยกระทง 2 วันก่อน–วันลอยกระทง</p>
-          <div class="row-flex" style="margin-top:8px;">
-            <select id="festivalPreviewSel"></select>
-            <button class="btn btn-ghost" id="festivalPreviewBtn" type="button">▶ ดูตัวอย่าง</button>
-          </div>
-        </div>
       </details>
 
       <details class="panel opt-panel" id="overviewPanelDetails">
@@ -1955,7 +1968,7 @@ function renderViewContent(name) {
     renderSwapView();
   }
   if (name === "staff") {
-    renderOverview(); renderUsersPanel(); if (currentRole === "admin") renderFestivalPanel();
+    renderOverview(); renderUsersPanel();
     // เปิดหน้านี้ครั้งแรก (lazy) ค่อยสร้างตารางพนักงานของกลุ่มแรก แทนที่จะสร้างค้างไว้ตั้งแต่ตอนล็อกอิน
     if (!activeStaffGroupId && allGroups.length) onStaffTabSelect(allGroups[0].id);
   }
@@ -3595,13 +3608,13 @@ async function renderCalendar() {
     for (let w = 0; w < cells.length / 7; w++) {
       const wk = cells.slice(w * 7, w * 7 + 7);
       const td = (d, inner, extra = "") => d === null ? `<td class="empty"></td>` : `<td class="${isHol(d) ? "hol " : ""}${extra}">${inner}</td>`;
+      // แถววันที่: สีเต็มช่อง (ไม่มีขอบขาว) และชื่อวันหยุดอยู่ใต้เลขวันที่ในช่องเดียวกัน
       html += `<tr class="r-num">` + wk.map((d) => {
-        if (d === null) return td(d);
+        if (d === null) return `<td class="empty"></td>`;
         const iso = todayISO(y, m, d), dow = new Date(y, m - 1, d).getDay();
-        const dayNumClass = dow === 6 ? " sat" : (dow === 0 ? " sun" : "");
-        return td(d, `<span class="calt-num${dayNumClass}${iso === todayStr ? " today" : ""}"${isHol(d) ? ` title="${escapeHtml(holidaysMap[iso])}"` : ""}>${d}</span>`);
+        const cls = ["dn", isHol(d) ? "dn-hol" : dow === 6 ? "dn-sat" : dow === 0 ? "dn-sun" : "", iso === todayStr ? "dn-today" : ""].filter(Boolean).join(" ");
+        return `<td class="${cls}"${isHol(d) ? ` title="${escapeHtml(holidaysMap[iso])}"` : ""}><div class="calt-dn">${d}</div>${isHol(d) ? `<div class="calt-hn" data-full="${escapeHtml(holidaysMap[iso])}">${escapeHtml(holidaysMap[iso])}</div>` : ""}</td>`;
       }).join("") + `</tr>`;
-      if (wk.some((d) => d && isHol(d))) html += `<tr class="r-hol">` + wk.map((d) => td(d, d && isHol(d) ? escapeHtml(holidaysMap[todayISO(y, m, d)]) : "")).join("") + `</tr>`;
       for (let sIdx = 0; sIdx < 3; sIdx++) html += `<tr class="r-s r-s${sIdx + 1}">` + wk.map((d) => td(d, d === null ? "" : shiftHtml(d, sIdx))).join("") + `</tr>`;
     }
     html += `</tbody></table>`;
@@ -3615,29 +3628,44 @@ async function renderCalendar() {
   updateCalModeBanner();
 }
 
-// ---------- แผงตั้งค่าอนิเมชันเทศกาล (แอดมิน) ----------
-async function renderFestivalPanel() {
-  const cb = document.getElementById("festivalEnabledCb");
-  if (!cb) return;
-  const sel = document.getElementById("festivalPreviewSel");
-  if (!sel.options.length) sel.innerHTML = Object.entries(Festival.NAMES).map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+// ---------- หน้าต่าง "ตั้งค่าระบบ" (แอดมิน) — ตอนนี้มีเรื่องอนิเมชันเทศกาล ----------
+async function openSystemSettings() {
+  closeMobileSidebar();
   const now = Festival.current();
-  document.getElementById("festivalNowText").textContent = now ? `ตอนนี้อยู่ในช่วง: ${Festival.NAMES[now]}` : "ตอนนี้ไม่อยู่ในช่วงเทศกาล";
-  if (now) sel.value = now;
-  try {
-    const snap = await getDoc(doc(db, "settings", "festival"));
-    cb.checked = !(snap.exists() && snap.data().enabled === false);
-  } catch (e) { cb.checked = getFestivalEnabledCache() !== false; }
-  setFestivalEnabledCache(cb.checked);
+  const wrap = document.createElement("div"); wrap.className = "modal-overlay";
+  wrap.innerHTML = `<div class="modal-box" style="max-width:460px;">
+    <h3 style="margin-top:0;">⚙️ ตั้งค่าระบบ</h3>
+    <div class="set-sec">
+      <div class="set-row">
+        <div><b>🎉 อนิเมชันเทศกาลหน้าล็อกอิน</b><div class="hint">ช่วงเทศกาล มีภาพวิ่งผ่านหน้าล็อกอิน 1 ครั้ง (~1.3 วิ)</div></div>
+        <label class="set-switch"><input type="checkbox" id="festivalEnabledCb"><span></span></label>
+      </div>
+      <div class="hint" style="margin-top:8px;">${now ? `ตอนนี้อยู่ในช่วง: <b>${Festival.NAMES[now]}</b>` : "ตอนนี้ไม่อยู่ในช่วงเทศกาล"}</div>
+      <div style="display:flex;align-items:center;margin-top:10px;gap:8px;">
+        <div class="field" style="flex:1;margin:0;"><select id="festivalPreviewSel">${Object.entries(Festival.NAMES).map(([k, n]) => `<option value="${k}"${k === now ? " selected" : ""}>${n}</option>`).join("")}</select></div>
+        <button class="btn btn-ghost" id="festivalPreviewBtn" type="button" style="width:auto;white-space:nowrap;">▶ ดูตัวอย่าง</button>
+      </div>
+      <details style="margin-top:10px;"><summary class="hint" style="cursor:pointer;">ดูช่วงวันที่ของแต่ละเทศกาล</summary>
+        <div class="hint" style="margin-top:6px;line-height:1.7;">คริสต์มาส 20–26 ธ.ค. · ปีใหม่ 27 ธ.ค.–3 ม.ค. · ตรุษจีน 3 วันก่อน–4 วันหลังวันตรุษจีน · วาเลนไทน์ 10–14 ก.พ. · สงกรานต์ 10–16 เม.ย. · ฮาโลวีน 25–31 ต.ค. · ลอยกระทง 2 วันก่อน–วันลอยกระทง</div>
+      </details>
+    </div>
+    <div class="modal-actions"><button class="btn btn-primary" id="sysSetClose" style="width:auto;">ปิด</button></div>
+  </div>`;
+  document.body.appendChild(wrap);
+  const close = () => wrap.remove();
+  wrap.addEventListener("click", (e) => { if (e.target === wrap) close(); });
+  wrap.querySelector("#sysSetClose").onclick = close;
+  const cb = wrap.querySelector("#festivalEnabledCb");
+  cb.checked = getFestivalEnabledCache() !== false;
+  try { const snap = await getDoc(doc(db, "settings", "festival")); cb.checked = !(snap.exists() && snap.data().enabled === false); setFestivalEnabledCache(cb.checked); } catch (e) {}
+  cb.onchange = async () => {
+    const v = cb.checked;
+    try { await setDoc(doc(db, "settings", "festival"), { enabled: v }, { merge: true }); setFestivalEnabledCache(v); }
+    catch (err) { cb.checked = !v; alert("บันทึกไม่สำเร็จ: " + friendlyError(err)); }
+  };
+  wrap.querySelector("#festivalPreviewBtn").onclick = () => Festival.play(wrap.querySelector("#festivalPreviewSel").value);
 }
-document.getElementById("festivalEnabledCb").addEventListener("change", async (e) => {
-  const cb = e.target, v = cb.checked;
-  try { await setDoc(doc(db, "settings", "festival"), { enabled: v }, { merge: true }); setFestivalEnabledCache(v); }
-  catch (err) { cb.checked = !v; alert("บันทึกไม่สำเร็จ: " + friendlyError(err)); }
-});
-document.getElementById("festivalPreviewBtn").addEventListener("click", () => {
-  Festival.play(document.getElementById("festivalPreviewSel").value);
-});
+document.getElementById("systemSettingsBtn").addEventListener("click", openSystemSettings);
 
 // ---------- มุมมองปฏิทิน (มือถือ): "ตารางเดือน" หรือ "รายวัน" — จำค่าที่เลือกไว้ในเครื่อง ----------
 let calForceGrid = false; // ตอนสั่งพิมพ์ ใช้ตารางเดือนเสมอ
@@ -3656,32 +3684,57 @@ updateCalViewToggle();
 
 // ย่อตัวอักษรชื่อในตารางเดือน ให้ชื่อทุกคนในช่วงเดียวกันอยู่บรรทัดเดียว (ใช้ขนาดเดียวกันทั้งเดือน ดูเป็นระเบียบ)
 // แบบรายวัน: ย่อเฉพาะช่องที่ยาวเกิน
+// ขนาดตัวอักษรชื่อในปฏิทิน: วัดครั้งเดียวแล้วคำนวณ (ไม่วนย่อทีละนิด → เร็ว ไม่กระตุกบนมือถือ)
+const CAL_FIT_MODE = "cell"; // "cell" = แต่ละช่องใหญ่สุดเท่าที่พอดี 1 บรรทัด, "uniform" = ทั้งเดือนขนาดเดียวกัน
+function fitToWidth(els, startPx, maxPx, minPx) {
+  // คืนขนาดที่พอดีของแต่ละช่อง (px) โดยวัดที่ขนาดอ้างอิงครั้งเดียว
+  els.forEach((e) => e.style.fontSize = startPx + "px");
+  // ความกว้างจริงของข้อความ (วัดจาก Range ของเนื้อหา) เทียบกับพื้นที่ในช่อง
+  const rg = document.createRange();
+  const m = els.map((e) => { const cs = getComputedStyle(e); const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); rg.selectNodeContents(e); return [rg.getBoundingClientRect().width, e.clientWidth - pad]; });
+  return m.map(([need, avail]) => need <= 0 ? maxPx : Math.max(minPx, Math.min(maxPx, startPx * avail / need * 0.97)));
+}
 function fitCalendarNames() {
   const box = document.getElementById("calendarBox");
   if (!box) return;
   const grid = box.querySelector("table.calt");
   if (grid) {
-    const tds = [...grid.querySelectorAll("tr.r-s td:not(.empty)")];
-    // ชื่อวันหยุด ใช้ขนาดเดียวกับชื่อพนักงานเสมอ ดูเป็นชุดเดียวกัน
-    const hols = [...grid.querySelectorAll("tr.r-hol td:not(.empty)")];
-    tds.concat(hols).forEach((t) => t.style.fontSize = "");
+    const tds = [...grid.querySelectorAll("tr.r-s td:not(.empty)")].filter((t) => t.querySelector(".cal-name"));
+    const hols = [...grid.querySelectorAll("tr.r-num .calt-hn")];
     if (!tds.length || !tds[0].clientWidth) return; // หน้ายังไม่แสดง (ซ่อนอยู่) — ไว้ปรับตอนเปิดหน้า
-    const over = () => tds.some((t) => t.scrollWidth > t.clientWidth + 0.5);
-    if (!over()) return;
-    let size = parseFloat(getComputedStyle(tds[0]).fontSize) || 13;
-    while (over() && size > 5) { size -= 0.25; tds.concat(hols).forEach((t) => t.style.fontSize = size + "px"); }
+    tds.forEach((t) => t.style.fontSize = "");
+    const maxPx = parseFloat(getComputedStyle(tds[0]).fontSize) || 14;
+    let sizes = fitToWidth(tds, 10, maxPx, 5);
+    if (CAL_FIT_MODE === "uniform") { const u = Math.min(...sizes); sizes = sizes.map(() => u); }
+    tds.forEach((t, i) => t.style.fontSize = sizes[i].toFixed(2) + "px");
+    // กันพลาด: ช่องที่ยังล้นอยู่ ย่อเพิ่มอีกนิด
+    tds.forEach((t, i) => { if (t.scrollWidth > t.clientWidth + 0.5) t.style.fontSize = (sizes[i] * 0.93).toFixed(2) + "px"; });
+    // ชื่อวันหยุด: ใหญ่สุดเท่าที่พอดี 1 บรรทัด (ไม่เกินขนาดชื่อพนักงานส่วนใหญ่)
+    // ถ้ายาวจนต้องย่อเล็กเกินไป → แสดงแค่ "หยุด" (ชื่อเต็มยังดูได้ตอนแตะค้าง/ชี้ที่ช่อง และในมุมมองรายวัน)
+    if (hols.length) {
+      const sorted = sizes.slice().sort((a, b) => a - b), median = sorted[Math.floor(sorted.length / 2)];
+      // ย่อได้ถึงครึ่งหนึ่งของชื่อพนักงาน (ชื่อสั้นๆ อย่าง "วันพ่อแห่งชาติ" ยังแสดงเต็ม) เล็กกว่านั้นค่อยเปลี่ยนเป็น "หยุด"
+      const minF = Math.max(5, median * 0.5);
+      hols.forEach((h) => { if (h.dataset.full) h.textContent = h.dataset.full; });
+      const hs = fitToWidth(hols, 10, median, 1);
+      hols.forEach((h, i) => {
+        if (hs[i] >= minF) { h.style.fontSize = hs[i].toFixed(2) + "px"; return; }
+        h.textContent = "หยุด"; h.style.fontSize = median.toFixed(2) + "px";
+      });
+    }
     return;
   }
-  box.querySelectorAll("table.calt-list td.s").forEach((t) => {
-    t.style.fontSize = "";
-    let size = parseFloat(getComputedStyle(t).fontSize) || 14;
-    while (t.scrollWidth > t.clientWidth + 0.5 && size > 8) { size -= 0.25; t.style.fontSize = size + "px"; }
-  });
+  const cells = [...box.querySelectorAll("table.calt-list td.s")].filter((t) => t.querySelector(".cal-name"));
+  if (!cells.length || !cells[0].clientWidth) return;
+  cells.forEach((t) => t.style.fontSize = "");
+  const maxPx = parseFloat(getComputedStyle(cells[0]).fontSize) || 14;
+  const sizes = fitToWidth(cells, 10, maxPx, 8);
+  cells.forEach((t, i) => t.style.fontSize = sizes[i].toFixed(2) + "px");
 }
 let _calFitTimer = null;
 window.addEventListener("resize", () => { clearTimeout(_calFitTimer); _calFitTimer = setTimeout(fitCalendarNames, 150); });
 // พิมพ์: ใช้ขนาดตัวอักษรตามหน้ากระดาษ (ไม่ใช้ขนาดที่ย่อไว้สำหรับจอ) แล้วค่อยย่อกลับหลังพิมพ์
-window.addEventListener("beforeprint", () => { document.querySelectorAll("#calendarBox td").forEach((t) => t.style.fontSize = ""); });
+window.addEventListener("beforeprint", () => { document.querySelectorAll("#calendarBox td, #calendarBox .calt-dn, #calendarBox .calt-hn").forEach((t) => { t.style.fontSize = ""; if (t.dataset && t.dataset.full) t.textContent = t.dataset.full; }); });
 window.addEventListener("afterprint", () => fitCalendarNames());
 
 // ---------- แลกเวร/ฝากเวรโดยจิ้มเลือกจากปฏิทินเวร (อีกช่องทางนอกจากฟอร์มแบบดรอปดาวน์) ----------
