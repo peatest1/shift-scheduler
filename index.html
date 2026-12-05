@@ -205,7 +205,10 @@ table.calt{width:100%;border-collapse:collapse;table-layout:fixed;}
 .calt .cal-name{display:inline-block;}
 .calt .cal-name + .cal-name{margin-left:.3em;}
 .calt-dash{color:#8A8378;font-weight:400;}
-.calt .cal-swapped::after,.calt-list .cal-swapped::after{font-size:.75em;margin-left:1px;vertical-align:baseline;}
+/* เครื่องหมาย ⇄ (ได้เวรจากการแลก) ลอยอยู่เหนือชื่อ ไม่กินความกว้าง ชื่อจึงไม่ต้องย่อลง */
+.calt .cal-swapped,.calt-list .cal-swapped{position:relative;}
+.calt .cal-swapped::after,.calt-list .cal-swapped::after{position:absolute;right:0;top:-.62em;font-size:.72em;font-weight:800;line-height:1;margin:0;vertical-align:baseline;color:#C2410C;}
+.calt tr.r-s td,.calt-list td.s{padding-top:6px;}
 /* ---------- ปฏิทินเวรแบบรายวัน (มือถือ) ---------- */
 table.calt-list{width:100%;border-collapse:collapse;table-layout:fixed;}
 .calt-list th{background:var(--teal-900);color:#fff;font-size:13px;padding:6px 2px;font-weight:700;text-align:center;}
