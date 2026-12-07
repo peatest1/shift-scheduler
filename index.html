@@ -631,7 +631,7 @@ body.printing-form #printFormArea{display:block;}
     </div>
     <div id="msgBox"></div>
     <form id="loginForm">
-      <div class="field"><label>อีเมล</label><input type="email" id="loginEmail" required></div>
+      <div class="field"><label>อีเมล หรือ รหัสพนักงาน</label><input type="text" id="loginEmail" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="เช่น name@gmail.com หรือ 513847" required></div>
       <div class="field"><label>รหัสผ่าน</label><input type="password" id="loginPassword" required></div>
       <button class="btn btn-primary" type="submit">เข้าสู่ระบบ</button>
       <p style="text-align:center;margin:12px 0 0;"><a href="#" id="forgotPwLink" style="color:var(--teal-700, #1F6F66);font-size:14px;">ลืมรหัสผ่าน?</a></p>
@@ -1699,6 +1699,16 @@ async function changeStaffEmpId(st, newEmpId) {
     if (userExists) batch.update(doc(db, "users", st.linkedUid), { empId: newEmpId });
     await batch.commit();
     if (linkUser) st.linkedUid = linkUser.uid;
+    // อัปเดตตาราง "รหัสพนักงาน → อีเมล" ให้ตรงกับรหัสใหม่ (ไม่สำเร็จก็ไม่เป็นไร — เจ้าตัวเข้าแอปครั้งหน้าจะสร้างให้เอง)
+    try {
+      const uid = linkUser ? linkUser.uid : (userExists ? st.linkedUid : null);
+      if (uid) {
+        const u = linkUser || (await getDoc(doc(db, "users", uid))).data() || {};
+        const oldK = loginIdKey(oldEmpId), newK = loginIdKey(newEmpId);
+        if (oldK && oldK !== newK) await deleteDoc(doc(db, "loginIds", oldK)).catch(() => {});
+        if (newK && u.email) await setDoc(doc(db, "loginIds", newK), { email: u.email, uid, updatedAt: Date.now() });
+      }
+    } catch (e) {}
     if (currentStaffProfile && currentStaffProfile.id === st.id) currentStaffProfile.empId = newEmpId;
     return true;
   } catch (e) {
@@ -1909,6 +1919,7 @@ function friendlyError(err) {
 document.getElementById("forgotPwLink").onclick = async (e) => {
   e.preventDefault(); clearMsg();
   let email = document.getElementById("loginEmail").value.trim();
+  if (email && !email.includes("@")) email = (await resolveLoginEmail(email)).email || "";
   if (!email) email = (prompt("กรอกอีเมลที่ใช้สมัครสมาชิก เพื่อรับลิงก์ตั้งรหัสผ่านใหม่") || "").trim();
   if (!email) return;
   try {
@@ -1924,12 +1935,43 @@ document.getElementById("forgotPwLink").onclick = async (e) => {
 // ระหว่างสมัครสมาชิก ยังไม่ให้ auth guard ทำงาน (เพราะเอกสาร users ยังเขียนไม่เสร็จ จะโดน signOut)
 let registrationInProgress = false;
 
+// ---------- เข้าสู่ระบบด้วย "รหัสพนักงาน" ----------
+// Firebase ตรวจรหัสผ่านได้กับอีเมลเท่านั้น จึงเก็บตาราง loginIds/{รหัสพนักงาน} = { email, uid } ไว้แปลงรหัสเป็นอีเมล
+// (อ่านได้ทีละรหัสจากหน้าล็อกอิน ดึงทั้งหมดไม่ได้ — ดู firestore.rules) ตารางนี้สร้าง/อัปเดตเองตอนสมัครและตอนเข้าแอป
+const loginIdKey = (empId) => { const k = String(empId ?? "").trim(); return k && !k.includes("/") ? k : null; };
+async function resolveLoginEmail(input) {
+  const v = String(input || "").trim();
+  if (!v || v.includes("@")) return { email: v };
+  const k = loginIdKey(v);
+  if (!k) return { email: null };
+  try {
+    const snap = await getDoc(doc(db, "loginIds", k));
+    return { email: snap.exists() ? snap.data().email : null };
+  } catch (e) { return { email: null, error: e }; }
+}
+async function saveMyLoginId(user, empId) {
+  const k = loginIdKey(empId);
+  if (!k || !user.email) return;
+  try {
+    const ref = doc(db, "loginIds", k);
+    const cur = await getDoc(ref);
+    if (cur.exists() && cur.data().email === user.email && cur.data().uid === user.uid) return; // ตรงอยู่แล้ว ไม่ต้องเขียนซ้ำ
+    await setDoc(ref, { email: user.email, uid: user.uid, updatedAt: Date.now() });
+  } catch (e) { /* ยังไม่ได้อัปเดต Rules — ไม่ร้ายแรง ยังล็อกอินด้วยอีเมลได้ */ }
+}
+
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault(); clearMsg();
-  const email = document.getElementById("loginEmail").value.trim();
+  const input = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
+  const isEmpId = !input.includes("@");
+  const { email } = await resolveLoginEmail(input);
+  if (!email) {
+    showMsg("ไม่พบรหัสพนักงานนี้ — ถ้าสมัครสมาชิกไว้แล้ว ให้เข้าสู่ระบบด้วยอีเมลครั้งหนึ่งก่อน ครั้งต่อไปจะใช้รหัสพนักงานได้", true);
+    return;
+  }
   try { await signInWithEmailAndPassword(auth, email, password); }
-  catch (err) { showMsg("เข้าสู่ระบบไม่สำเร็จ: อีเมลหรือรหัสผ่านไม่ถูกต้อง", true); }
+  catch (err) { showMsg(isEmpId ? "เข้าสู่ระบบไม่สำเร็จ: รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง" : "เข้าสู่ระบบไม่สำเร็จ: อีเมลหรือรหัสผ่านไม่ถูกต้อง", true); }
 });
 
 registerForm.addEventListener("submit", async (e) => {
@@ -1975,6 +2017,7 @@ registerForm.addEventListener("submit", async (e) => {
     } else {
       await setDoc(doc(db, "users", cred.user.uid), { role: "staff", empId, email, createdAt: Date.now() });
       await updateDoc(doc(db, "staff", staffDoc.id), { linkedUid: cred.user.uid });
+      await saveMyLoginId(cred.user, empId);
     }
   } catch (err) {
     if (cred) await deleteUser(cred.user).catch(() => signOut(auth));
@@ -2700,6 +2743,7 @@ async function handleAuthUser(user) {
   currentRole = userDoc.data().role;
   currentCanApproveSwap = userDoc.data().canApproveSwap === true;
   currentUid = user.uid;
+  if (userDoc.data().empId) saveMyLoginId(user, userDoc.data().empId); // ทำเบื้องหลัง ไม่ต้องรอ
 
   document.getElementById("authScreen").classList.add("hidden");
   document.getElementById("appScreen").classList.remove("hidden");
@@ -3056,6 +3100,7 @@ async function renderStaffList() {
         try {
           await updateDoc(doc(db, "staff", id), { linkedUid: null });
           await deleteDoc(doc(db, "users", st.linkedUid)).catch(() => {});
+          if (loginIdKey(st.empId)) await deleteDoc(doc(db, "loginIds", loginIdKey(st.empId))).catch(() => {});
           alert(`ปลดบัญชีแล้ว — ให้ ${st.name} สมัครสมาชิกใหม่ด้วยรหัสพนักงาน ${st.empId}`);
         } catch (e) { alert("ปลดบัญชีไม่สำเร็จ: " + friendlyError(e)); }
       }
