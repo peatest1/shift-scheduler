@@ -359,6 +359,7 @@ table.calt-list{width:100%;border-collapse:collapse;table-layout:fixed;}
 .memo-body{margin:14px 0 10px;text-align:justify;text-indent:48px;}
 .memo-list{margin:0 0 12px;padding-left:34px;}
 .memo-list li{margin-bottom:10px;}
+.memo-more{margin-top:2px;}
 .memo-sub{padding-left:4px;margin-top:2px;}
 .memo-closing{margin:14px 0 0;text-indent:48px;}
 .memo-signers{display:flex;justify-content:center;gap:56px;margin-top:40px;flex-wrap:wrap;text-align:center;}
@@ -1390,7 +1391,7 @@ function buildMemoTexts(selected, staffMap, tpl, issuerName) {
   const monthFull = memoFullMonth(monthsUsed[0]);
   const monthShort = monthsUsed.map(memoShortMonth).join("/");
   const byPerson = new Map();
-  entries.forEach((e) => {
+  entries.slice().sort((a, b) => memoEntrySortKey(a).localeCompare(memoEntrySortKey(b))).forEach((e) => {
     const key = nameOf(e.leaveStaffId, e.leaveName);
     if (!byPerson.has(key)) byPerson.set(key, []);
     byPerson.get(key).push(memoShortDate(e.yyyyMm, e.day));
@@ -1401,14 +1402,34 @@ function buildMemoTexts(selected, staffMap, tpl, issuerName) {
   const body = tpl.bodyTemplate.replace("{monthShort}", monthShort).replace("{reasonList}", reasonList);
   return { subject, body };
 }
+// ลำดับเวลาของเวร (ใช้เรียงวันที่ในหนังสือ)
+const memoEntrySortKey = (e) => `${e.yyyyMm}-${String(e.day).padStart(2, "0")}-${e.shift}`;
+// รายการในหนังสือ: 1 ข้อต่อ "คนปฏิบัติงานแทน" 1 คน — ถ้าคนเดียวกันแทนหลายคน ใส่ "ปฏิบัติงานแทน …" ต่อกันในข้อเดียว
+// วันที่ใต้แต่ละคนเรียงจากน้อยไปมาก, คนที่ถูกแทนเรียงตามวันแรก, และข้อต่างๆ เรียงตามวันแรกของแต่ละข้อ
 function buildMemoListHtml(selected, staffMap) {
   const entries = selected.flatMap(memoLeaveEntries);
-  return `<ol class="memo-list">` + entries.map((e) => {
-    const leaveSt = staffMap.get(e.leaveStaffId) || {}, coverSt = staffMap.get(e.coverStaffId) || {};
+  const byCover = new Map();
+  entries.forEach((e) => {
+    if (!byCover.has(e.coverStaffId)) byCover.set(e.coverStaffId, new Map());
+    const byLeave = byCover.get(e.coverStaffId);
+    if (!byLeave.has(e.leaveStaffId)) byLeave.set(e.leaveStaffId, []);
+    const list = byLeave.get(e.leaveStaffId);
+    if (!list.some((x) => memoEntrySortKey(x) === memoEntrySortKey(e))) list.push(e);
+  });
+  const byKey = (a, b) => memoEntrySortKey(a).localeCompare(memoEntrySortKey(b));
+  const items = [...byCover.values()].map((byLeave) =>
+    [...byLeave.values()].map((list) => list.sort(byKey)).sort((a, b) => byKey(a[0], b[0])))
+    .sort((a, b) => byKey(a[0][0], b[0][0]));
+  const dates = (list) => list.map((x) => `<div class="memo-sub">- ${memoShortDate(x.yyyyMm, x.day)} ระหว่างเวลา ${memoShiftTimeLabel(x.shift)}</div>`).join("");
+  return `<ol class="memo-list">` + items.map((leaves) => {
+    const e = leaves[0][0];
+    const coverSt = staffMap.get(e.coverStaffId) || {};
     const refTxt = staffPosDept(coverSt);
     const refTxtHtml = refTxt ? ` ${escapeHtml(refTxt)}` : "";
-    return `<li>${escapeHtml(coverSt.name || e.coverName)} เลขประจำตัว ${escapeHtml(coverSt.empId || "")}${refTxtHtml} ปฏิบัติงานแทน ${escapeHtml(leaveSt.name || e.leaveName)} ในวันที่
-      <div class="memo-sub">- ${memoShortDate(e.yyyyMm, e.day)} ระหว่างเวลา ${memoShiftTimeLabel(e.shift)}</div></li>`;
+    const leaveName = (x) => escapeHtml((staffMap.get(x.leaveStaffId) || {}).name || x.leaveName);
+    const first = `${escapeHtml(coverSt.name || e.coverName)} เลขประจำตัว ${escapeHtml(coverSt.empId || "")}${refTxtHtml} ปฏิบัติงานแทน ${leaveName(e)} ในวันที่${dates(leaves[0])}`;
+    const more = leaves.slice(1).map((list) => `<div class="memo-more">ปฏิบัติงานแทน ${leaveName(list[0])} ในวันที่</div>${dates(list)}`).join("");
+    return `<li>${first}${more}</li>`;
   }).join("") + `</ol>`;
 }
 // signers = พนักงานทุกคนที่เกี่ยวข้องในคำขอที่เลือก (ทั้งฝ่ายลาเวรและฝ่ายรับฝากเวร) ต้องเซ็นรับทราบ/ยินยอมทุกคน
