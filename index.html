@@ -3571,6 +3571,8 @@ async function renderCalendar() {
 
   const isPast = (d) => isPastShift(yyyyMm, d);
   const isHol = (d) => !!holidaysMap[todayISO(y, m, d)];
+  // มีชื่อคนนี้อยู่ในวัน/ช่วงนั้นแล้วหรือยัง (ทุกกลุ่ม) — ใช้กันการแลกที่ทำให้อยู่ซ้ำช่วงเดียวกัน
+  const inShiftThisMonth = (id, d, sIdx) => groupAssignments.some((ga) => (ga.assignments[String(d)] || [])[sIdx] === id);
   // ชื่อในช่วงหนึ่งของวันหนึ่ง (ใช้ร่วมกันทั้งแบบตารางเดือน และแบบรายวัน) — คืน null ถ้าวันนั้นไม่มีเวรช่วงนี้
   const shiftNames = (d, shiftIdx) => {
     const dow = new Date(y, m - 1, d).getDay();
@@ -3585,7 +3587,7 @@ async function renderCalendar() {
         let clickable = false;
         if (calMode && currentStaffProfile) {
           if (!calPickedMine) clickable = isMe && !isPast(d);
-          else if (calMode === "swap") clickable = !isMe && !isPast(d);
+          else if (calMode === "swap") clickable = !isMe && !isPast(d) && !(calPickedMine.yyyyMm === yyyyMm && (inShiftThisMonth(x.id, calPickedMine.day, calPickedMine.shift) || inShiftThisMonth(currentStaffProfile.id, d, shiftIdx)));
         }
         const isPicked = calPickedMine && calPickedMine.day === d && calPickedMine.shift === shiftIdx && calPickedMine.staffId === x.id;
         const cls = ["cal-name"];
@@ -3791,9 +3793,11 @@ async function openCoverPickerModal() {
       const ga = allGroups.find((g) => g.id === a.groupId)?.order ?? 0, gb = allGroups.find((g) => g.id === b.groupId)?.order ?? 0;
       return ga - gb || (a.order ?? 0) - (b.order ?? 0);
     });
+  const busy = await staffIdsInShift(calPickedMine.yyyyMm, calPickedMine.day, calPickedMine.shift);
   const optsHtml = candidates.map((s) => {
     const gName = allGroups.find((g) => g.id === s.groupId)?.name || "";
-    return `<option value="${s.id}" ${s.linkedUid ? "" : "disabled"}>${escapeHtml(staffDisplayName(s))} · ${escapeHtml(gName)}${s.linkedUid ? "" : " (ยังไม่สมัครสมาชิก)"}</option>`;
+    const why = !s.linkedUid ? " (ยังไม่สมัครสมาชิก)" : busy.has(s.id) ? " (มีเวรช่วงนี้อยู่แล้ว)" : "";
+    return `<option value="${s.id}" ${why ? "disabled" : ""}>${escapeHtml(staffDisplayName(s))} · ${escapeHtml(gName)}${why}</option>`;
   }).join("");
   const wrap = document.createElement("div");
   wrap.className = "modal-overlay"; wrap.id = "calSwapModal";
@@ -3855,6 +3859,34 @@ async function openSwapConfirmModal(theirs) {
   };
 }
 
+// ---------- กฎ: คนเดียวกันอยู่ซ้ำในเวรวันเดียวกัน-ช่วงเดียวกันไม่ได้ ----------
+// ตรวจคำขอแลกเวร/ฝากเวร (ใช้ทั้งตอนส่ง ตอนตอบรับ และตอนอนุมัติ) — คืนข้อความปัญหา หรือ null ถ้าไม่มีปัญหา
+async function findSameShiftConflict(req, { fresh = false } = {}) {
+  if (fresh) clearCache();
+  const same = (a, b) => a.yyyyMm === b.yyyyMm && Number(a.day) === Number(b.day) && Number(a.shift) === Number(b.shift);
+  const label = (x) => shiftDateLabel(x.yyyyMm, Number(x.day), Number(x.shift));
+  if (req.type === "swap" && same(req.from, req.to)) return "เวรทั้งสองอยู่วันและช่วงเดียวกัน แลกแล้วไม่มีอะไรเปลี่ยน";
+  // ผู้รับ (to) จะได้เวรของผู้ขอ → ต้องยังไม่มีเวรช่วงนั้นอยู่แล้ว (ไม่ว่ากลุ่มไหน)
+  const toShifts = await getShiftsOfStaff(req.toStaffId, [req.from.yyyyMm]);
+  const c1 = toShifts.find((sh) => same(sh, req.from));
+  if (c1) return `${req.to.name} มีเวรอยู่แล้วใน ${label(req.from)} (${c1.groupName}) จึงรับเวรช่วงเดียวกันซ้ำไม่ได้`;
+  if (req.type === "swap") {
+    // ผู้ขอ (from) จะได้เวรของอีกฝ่าย → ต้องยังไม่มีเวรช่วงนั้นอยู่แล้ว
+    const fromShifts = await getShiftsOfStaff(req.fromStaffId, [req.to.yyyyMm]);
+    const c2 = fromShifts.find((sh) => same(sh, req.to));
+    if (c2) return `${req.from.name} มีเวรอยู่แล้วใน ${label(req.to)} (${c2.groupName}) จึงรับเวรช่วงเดียวกันซ้ำไม่ได้`;
+  }
+  return null;
+}
+// รายชื่อพนักงานที่มีเวรอยู่แล้วในวัน/ช่วงนั้น (ทุกกลุ่ม)
+async function staffIdsInShift(yyyyMm, day, shift) {
+  if (!allGroups.length) allGroups = await getGroups();
+  const scheds = await Promise.all(allGroups.map((g) => loadSchedule(g.id, yyyyMm)));
+  const ids = new Set();
+  scheds.forEach((a) => { const id = a && (a[String(day)] || [])[shift]; if (id) ids.add(id); });
+  return ids;
+}
+
 // สร้างคำขอแลกเวร/ฝากเวร (ใช้ร่วมกันทั้งฟอร์มดรอปดาวน์และการจิ้มเลือกจากปฏิทิน)
 async function submitSwapRequest({ type, mine, target, theirs, reason }) {
   const meStaff = currentStaffProfile;
@@ -3889,6 +3921,10 @@ async function submitSwapRequest({ type, mine, target, theirs, reason }) {
           groupId: theirs.groupId, groupName: theirs.groupName, yyyyMm: theirs.yyyyMm, day: theirs.day, shift: theirs.shift }
       : { staffId: target.id, name: staffDisplayName(target), homeGroupName: targetGroupName },
   };
+  try {
+    const conflict = await findSameShiftConflict(payload, { fresh: true });
+    if (conflict) { alert("ส่งคำขอไม่ได้: " + conflict); return false; }
+  } catch (e) { alert("ตรวจสอบตารางเวรไม่สำเร็จ: " + friendlyError(e)); return false; }
   try {
     await addDoc(collection(db, "swapRequests"), payload);
     alert("ส่งคำขอแล้ว รออีกฝ่ายตอบรับ");
@@ -5289,7 +5325,14 @@ function bindSwapActions(box) {
       const id = btn.dataset.id, act = btn.dataset.swapAct;
       btn.disabled = true;
       try {
-        if (act === "accept") await updateDoc(doc(db, "swapRequests", id), { status: "accepted", respondedAt: Date.now() });
+        if (act === "accept") {
+          const rs = await getDoc(doc(db, "swapRequests", id));
+          const conflict = rs.exists() ? await findSameShiftConflict(rs.data(), { fresh: true }) : null;
+          if (conflict) {
+            if (confirm("ตอบรับไม่ได้: " + conflict + "\n\nต้องการปฏิเสธคำขอนี้เลยหรือไม่?")) await updateDoc(doc(db, "swapRequests", id), { status: "rejected", respondedAt: Date.now() });
+            else { btn.disabled = false; return; }
+          } else await updateDoc(doc(db, "swapRequests", id), { status: "accepted", respondedAt: Date.now() });
+        }
         if (act === "reject") { if (!confirm("ยืนยันปฏิเสธคำขอนี้?")) { btn.disabled = false; return; } await updateDoc(doc(db, "swapRequests", id), { status: "rejected", respondedAt: Date.now() }); }
         if (act === "cancel") { if (!confirm("ยืนยันยกเลิกคำขอนี้?")) { btn.disabled = false; return; } await updateDoc(doc(db, "swapRequests", id), { status: "cancelled", cancelledAt: Date.now() }); }
         if (act === "deny") {
@@ -5436,6 +5479,12 @@ async function approveSwap(requestId) {
   if (!reqSnap.exists()) return;
   const r = reqSnap.data();
   if (r.status !== "accepted") { alert("คำขอนี้ไม่ได้อยู่ในสถานะรออนุมัติแล้ว"); return; }
+  const dupConflict = await findSameShiftConflict(r, { fresh: true });
+  if (dupConflict) {
+    await updateDoc(doc(db, "swapRequests", requestId), { status: "invalid", decidedAt: Date.now(), decidedBy: auth.currentUser.email, note: "ระบบ: " + dupConflict });
+    alert("อนุมัติไม่ได้: " + dupConflict + "\nคำขอนี้ถูกปิดแล้ว ให้พนักงานส่งคำขอใหม่");
+    return;
+  }
 
   // เตือนถ้าหลังแลกแล้วมีคนได้หลายเวรในวันเดียวกัน หรือเป็นเวรที่ผ่านไปแล้ว
   const warnings = [];
