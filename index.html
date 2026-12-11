@@ -362,11 +362,14 @@ table.calt-list{width:100%;border-collapse:collapse;table-layout:fixed;}
 .memo-more{margin-top:2px;}
 .memo-sub{padding-left:4px;margin-top:2px;}
 .memo-closing{margin:14px 0 0;text-indent:48px;}
-.memo-signers{display:flex;justify-content:center;gap:56px;margin-top:40px;flex-wrap:wrap;text-align:center;}
-.memo-signer{min-width:170px;}
+.memo-signers{display:flex;justify-content:flex-start;gap:24px 64px;margin-top:40px;padding-left:48px;flex-wrap:wrap;text-align:center;}
+.memo-signer{min-width:0;}
 .print-page.memo .pf-sign-space{height:24px;}
-.memo-approval{margin:26px 0 0 auto;width:260px;text-align:center;}
-.memo-foot-dept{margin-top:24px;font-size:12px;}
+.memo-approval{margin:26px 0 0 auto;width:280px;text-align:center;}
+.memo-approval .memo-appr-head{text-align:left;}
+.memo-approval .memo-appr-space{height:64px;}
+.print-page.memo.memo-letter{display:flex;flex-direction:column;min-height:268mm;}
+.memo-foot-dept{margin-top:auto;padding-top:24px;font-size:12px;}
 .cover-signer{margin:22px 0 0 auto;width:320px;text-align:center;}
 .cover-approve{margin:40px 0 0 0;width:320px;text-align:left;}
 .cover-approve > div:not(:first-child){text-align:center;}
@@ -1457,7 +1460,7 @@ function buildMemoListHtml(selected, staffMap) {
 // signers = พนักงานทุกคนที่เกี่ยวข้องในคำขอที่เลือก (ทั้งฝ่ายลาเวรและฝ่ายรับฝากเวร) ต้องเซ็นรับทราบ/ยินยอมทุกคน
 function buildMemoPrintPage(selected, staffMap, signers, docNo, docDateThai, subject, bodyText, s) {
   return `
-  <div class="print-page memo">
+  <div class="print-page memo memo-letter">
     <div class="pf-header"><img src="data:image/png;base64,${PEA_HEADER_LOGO_BASE64}" alt="การไฟฟ้าส่วนภูมิภาค PROVINCIAL ELECTRICITY AUTHORITY" class="pf-header-logo"></div>
     <table class="pf-meta-table">
       <tr><td class="pf-meta-label">จาก</td><td>${escapeHtml(s.from)}</td><td class="pf-meta-label" style="width:60px;">ถึง</td><td>${escapeHtml(s.to)}</td></tr>
@@ -1476,10 +1479,10 @@ function buildMemoPrintPage(selected, staffMap, signers, docNo, docDateThai, sub
       </div>`).join("")}
     </div>
     <div class="memo-approval">
-      <div>เรียน ${escapeHtml(s.approveAddressee)}</div>
-      <div style="margin-top:4px;">อนุมัติ</div>
-      <div class="pf-sign-space"></div>
-      <div style="margin-top:8px;">(${escapeHtml(s.managerName || "")})</div>
+      <div class="memo-appr-head">เรียน ${escapeHtml(s.approveAddressee)}</div>
+      <div class="memo-appr-head" style="margin-top:4px;">อนุมัติ</div>
+      <div class="memo-appr-space"></div>
+      <div>(${escapeHtml(String(s.managerName || "").trim().replace(/^\(+\s*|\s*\)+$/g, ""))})</div>
       <div>${escapeHtml(s.managerTitle || "")}</div>
     </div>
     <div class="memo-foot-dept">${escapeHtml(s.footerDept)}<br>${escapeHtml(s.footerPhone)}</div>
