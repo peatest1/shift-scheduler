@@ -367,6 +367,9 @@ table.calt-list{width:100%;border-collapse:collapse;table-layout:fixed;}
 .print-page.memo .pf-sign-space{height:24px;}
 .memo-approval{margin:26px 0 0 auto;width:260px;text-align:center;}
 .memo-foot-dept{margin-top:24px;font-size:12px;}
+.cover-signer{margin:22px 0 0 auto;width:320px;text-align:center;}
+.cover-approve{margin:40px 0 0 0;width:320px;text-align:left;}
+.cover-approve > div:not(:first-child){text-align:center;}
 
 body.printing-form .shell{display:none !important;}
 body.printing-form #printFormArea{display:block;}
@@ -781,7 +784,7 @@ body.printing-form #printFormArea{display:block;}
           <div class="field" style="max-width:200px;margin-bottom:0;"><label>เดือน</label><input type="month" id="compMonthInput"></div>
           <button class="btn btn-primary comp-admin-only" id="compCalBtn" style="height:38px;width:auto;">🗓️ ปฏิทินสรุปค่าตอบแทน (สลับชื่อได้)</button>
           <button class="btn btn-ghost comp-admin-only" id="compGridBtn" style="height:38px;">📋 แก้วันอยู่เวร (ตารางรวมทุกคน)</button>
-          <button class="btn btn-ghost comp-admin-only" id="printCompBtn" style="height:38px;">🖨️ พิมพ์แบบฟอร์มเบิกค่าตอบแทน</button>
+          <button class="btn btn-ghost comp-admin-only" id="printCompBtn" style="height:38px;">🖨️ พิมพ์แบบฟอร์มเบิกค่าตอบแทน (พร้อมใบปะหน้า)</button>
         </div>
       </div>
 
@@ -803,6 +806,25 @@ body.printing-form #printFormArea{display:block;}
             <div class="field grow"><label>ชื่อผู้บริหารผู้อนุมัติ</label><input type="text" id="cfManagerName"></div>
             <div class="field grow"><label>ตำแหน่งผู้บริหาร</label><input type="text" id="cfManagerTitle"></div>
           </div>
+          <h4 style="margin:18px 0 8px;padding-top:12px;border-top:1px dashed var(--line);">📄 ใบปะหน้า (ขออนุมัติเบิกเงิน)</h4>
+          <div class="row-flex">
+            <div class="field grow"><label>จาก</label><input type="text" id="cvFrom"></div>
+            <div class="field grow"><label>ถึง</label><input type="text" id="cvTo"></div>
+          </div>
+          <div class="field"><label>เรื่อง (ระบบต่อท้ายด้วย "ประจำเดือน … …" ให้อัตโนมัติ)</label><input type="text" id="cvSubject"></div>
+          <div class="field"><label>เรียน</label><input type="text" id="cvAddressee"></div>
+          <div class="field"><label>เนื้อหา</label><textarea id="cvBody" rows="5" style="width:100%;font-family:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;"></textarea>
+            <div class="hint" style="font-size:12.5px;color:var(--ink-soft);margin-top:4px;line-height:1.6;">ระบบแทนค่าให้อัตโนมัติ: {เดือน} = พฤศจิกายน 2569 · {เดือนย่อ} = พ.ย.2569 · {ยอดรวม} = 195,170.56 · {ยอดรวมตัวอักษร} = หนึ่งแสน…สตางค์ · {งบทำการ} · {รายการบัญชี} = "รหัสบัญชี … เป็นเงิน … บาท และรหัสบัญชี …"</div></div>
+          <div class="field"><label>งบทำการ</label><input type="text" id="cvBudget"></div>
+          <div class="row-flex">
+            <div class="field" style="max-width:160px;"><label>รหัสบัญชี พชง. (6 หลัก)</label><input type="text" id="cvAcc1Code"></div>
+            <div class="field grow"><label>ชื่อบัญชี พชง.</label><input type="text" id="cvAcc1Name"></div>
+          </div>
+          <div class="row-flex">
+            <div class="field" style="max-width:160px;"><label>รหัสบัญชี ชชง. (7 หลัก)</label><input type="text" id="cvAcc2Code"></div>
+            <div class="field grow"><label>ชื่อบัญชี ชชง.</label><input type="text" id="cvAcc2Name"></div>
+          </div>
+          <p class="hint" style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;">ผู้ลงนาม (ผู้ขออนุมัติ) และผู้อนุมัติ ใช้ชื่อ-ตำแหน่งเดียวกับที่ตั้งไว้ด้านบน</p>
           <button class="btn btn-primary btn-small" id="saveCompSettingsBtn" style="width:auto;">บันทึกการตั้งค่าแบบฟอร์ม</button>
         </div>
       </details>
@@ -4467,6 +4489,13 @@ const DEFAULT_COMP_SETTINGS = {
   addressee: "ผจก.กฟส.เบตง ผ่าน หผ.ปบ.บต.",
   body: "เพื่อให้การปฏิบัติงานระบบไฟฟ้าเป็นไปด้วยความเรียบร้อย จึงขออนุมัติเบิกจ่ายค่าตอบแทนการปฏิบัติงานนอกเวลาราชการของพนักงานปฏิบัติงานระบบไฟฟ้า",
   signerName: "( ผู้จัดทำ )", signerTitle: "หผ.ปบ.บต.",
+  // ใบปะหน้า ขออนุมัติเบิกเงิน
+  coverFrom: "หผ.ปบ.เบตง", coverTo: "ผจก.กฟส.เบตง", coverAddressee: "ผจก.กฟส.เบตง",
+  coverSubject: "ขออนุมัติเบิกเงินค่าอยู่เวรแก้ไขกระแสไฟฟ้าขัดข้อง",
+  coverBody: "ตามอนุมัติ ผจก.กฟส.เบตง ลว. {เดือนย่อ} ให้พนักงานช่างและผู้ช่วยช่าง อยู่เวรแก้ไขกระแสไฟฟ้าขัดข้อง ประจำเดือน {เดือน} นั้น บัดนี้ พนักงานช่างและผู้ช่วยช่าง ได้มาปฏิบัติงานอยู่เวรแก้ไขกระแสไฟฟ้าขัดข้องเรียบร้อยแล้ว ดังนั้น ผปบ.เบตง จึงขออนุมัติเบิกเงินค่าอยู่เวรฯ ประจำเดือน {เดือน} จำนวนเงิน {ยอดรวม} บาท ({ยอดรวมตัวอักษร}) โดยตัดจากงบทำการ {งบทำการ} {รายการบัญชี}",
+  coverBudget: "L309101030",
+  coverAcc1Code: "52010080", coverAcc1Name: "ค่าตอบแทนการอยู่เวรแบบเฝ้าระวัง-พนักงาน",
+  coverAcc2Code: "52010070", coverAcc2Name: "ค่าจ้างและสวัสดิการลูกจ้าง",
 };
 async function getCompSettings() {
   const common = await getPrintFormSettings();
@@ -4474,7 +4503,9 @@ async function getCompSettings() {
   try { const snap = await getDoc(doc(db, "settings", "printFormComp")); if (snap.exists()) own = snap.data(); } catch (e) {}
   return { ...DEFAULT_COMP_SETTINGS, ...own, officeLine: common.officeLine, managerName: common.managerName, managerTitle: common.managerTitle };
 }
-const CF_FIELDS = { from: "cfFrom", to: "cfTo", subject: "cfSubject", addressee: "cfAddressee", body: "cfBody", signerName: "cfSignerName", signerTitle: "cfSignerTitle", managerName: "cfManagerName", managerTitle: "cfManagerTitle" };
+const CF_FIELDS = { from: "cfFrom", to: "cfTo", subject: "cfSubject", addressee: "cfAddressee", body: "cfBody", signerName: "cfSignerName", signerTitle: "cfSignerTitle", managerName: "cfManagerName", managerTitle: "cfManagerTitle",
+  coverFrom: "cvFrom", coverTo: "cvTo", coverSubject: "cvSubject", coverAddressee: "cvAddressee", coverBody: "cvBody", coverBudget: "cvBudget",
+  coverAcc1Code: "cvAcc1Code", coverAcc1Name: "cvAcc1Name", coverAcc2Code: "cvAcc2Code", coverAcc2Name: "cvAcc2Name" };
 async function populateCompSettingsForm() {
   const s = await getCompSettings();
   Object.entries(CF_FIELDS).forEach(([k, id]) => { document.getElementById(id).value = s[k]; });
@@ -5143,7 +5174,10 @@ async function buildAndPrintCompForm() {
     { label: "อื่นๆ (รหัสพนักงานไม่ใช่ 6 หรือ 7 หลัก)", list: dutyStaff.filter((st) => ![6, 7].includes(digits(st))) },
   ].filter((sh) => sh.list.length);
 
-  let pagesHtml = "";
+  // ใบปะหน้า (ขออนุมัติเบิกเงิน) เป็นหน้าแรก — กดครั้งเดียวได้ทั้งใบปะหน้าและตารางค่าตอบแทน
+  const coverSums = await computeCompTotals(yyyyMm);
+  if (coverSums.other) alert(`หมายเหตุ: ${coverSums.otherNames.join(", ")} มีรหัสพนักงานไม่ใช่ 6 หรือ 7 หลัก จึงไม่ได้แยกเข้ารหัสบัญชีใด แต่รวมอยู่ในยอดรวมของใบปะหน้าแล้ว (${fmtBaht(coverSums.other)} บาท) — กรุณาตรวจรหัสพนักงาน`);
+  let pagesHtml = buildCompCoverPage(yyyyMm, coverSums, settings, printDateThai);
   sheets.forEach((sh) => {
     pagesHtml += buildCompPrintPage(sh.label, sh.list, overrideMap, assignByGroup, compCells, y, m, buddhistYear, monthName, numDays, settings, printDateThai);
   });
@@ -5153,6 +5187,103 @@ async function buildAndPrintCompForm() {
   setTimeout(() => window.print(), 50);
 }
 document.getElementById("printCompBtn").onclick = buildAndPrintCompForm;
+
+// ---------- จำนวนเงินเป็นตัวอักษร (บาท/สตางค์) ----------
+function thaiNumberText(n) {
+  const digits = ["", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
+  const units = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน"];
+  if (n === 0) return "ศูนย์";
+  let out = "";
+  const millions = Math.floor(n / 1e6), rest = n % 1e6;
+  if (millions) out += thaiNumberText(millions) + "ล้าน";
+  const s = String(rest);
+  for (let i = 0; i < s.length; i++) {
+    const d = Number(s[i]), pos = s.length - 1 - i;
+    if (!d) continue;
+    if (pos === 0 && d === 1 && (s.length > 1 || millions)) out += "เอ็ด";
+    else if (pos === 1 && d === 2) out += "ยี่สิบ";
+    else if (pos === 1 && d === 1) out += "สิบ";
+    else out += digits[d] + units[pos];
+  }
+  return out;
+}
+function thaiBahtText(amount) {
+  const satangTotal = Math.round((Number(amount) || 0) * 100);
+  const baht = Math.floor(satangTotal / 100), satang = satangTotal % 100;
+  return (baht ? thaiNumberText(baht) + "บาท" : (satang ? "" : "ศูนย์บาท")) + (satang ? thaiNumberText(satang) + "สตางค์" : "ถ้วน");
+}
+
+// ยอดเงินแยก พชง. (รหัส 6 หลัก) / ชชง. (7 หลัก) — คำนวณแบบเดียวกับแบบฟอร์มเบิกทุกอย่าง (รวมวันที่แก้เอง และจำนวนเวรที่ปรับ)
+async function computeCompTotals(yyyyMm) {
+  const [y, m] = yyyyMm.split("-").map(Number);
+  const numDays = daysInMonth(yyyyMm);
+  if (!allGroups.length) allGroups = await getGroups();
+  const dutyGroups = allGroups.filter(isDutyRosterGroup);
+  const dutyStaff = (await Promise.all(dutyGroups.map((g) => getStaffByGroup(g.id)))).flat();
+  const [assignByGroup, overrideList, compCells] = await Promise.all([
+    Promise.all(dutyGroups.map(async (g) => [g.id, (await loadSchedule(g.id, yyyyMm)) || {}])).then(Object.fromEntries),
+    getCompOverrides(dutyStaff.map((st) => st.id), yyyyMm),
+    loadCompCells(dutyStaff.map((st) => st.id), yyyyMm),
+  ]);
+  const digits = (st) => String(st.empId || "").replace(/\D/g, "").length;
+  const sums = { emp: 0, worker: 0, other: 0, otherNames: [] };
+  dutyStaff.forEach((st, i) => {
+    let auto = 0;
+    for (let d = 1; d <= numDays; d++) for (let sh = 0; sh < 3; sh++) {
+      const cs = compCellState(st.id, y, m, d, sh, assignByGroup, compCells);
+      if (cs === "sched" || cs === "added") auto++;
+    }
+    const used = overrideList[i] != null ? overrideList[i] : auto;
+    const amount = used * shiftRate(st.salary);
+    if (digits(st) === 6) sums.emp += amount;
+    else if (digits(st) === 7) sums.worker += amount;
+    else if (amount) { sums.other += amount; sums.otherNames.push(st.name); }
+  });
+  const r2 = (n) => Math.round(n * 100) / 100;
+  sums.emp = r2(sums.emp); sums.worker = r2(sums.worker); sums.other = r2(sums.other);
+  sums.total = r2(sums.emp + sums.worker + sums.other);
+  return sums;
+}
+
+function buildCompCoverPage(yyyyMm, sums, s, printDateThai) {
+  const [y, m] = yyyyMm.split("-").map(Number);
+  const be = y + 543;
+  const accounts = [];
+  if (sums.emp) accounts.push(`รหัสบัญชี ${s.coverAcc1Code} ${s.coverAcc1Name} เป็นเงิน ${fmtBaht(sums.emp)} บาท`);
+  if (sums.worker) accounts.push(`รหัสบัญชี ${s.coverAcc2Code} ${s.coverAcc2Name} เป็นเงิน ${fmtBaht(sums.worker)} บาท`);
+  const body = String(s.coverBody || "")
+    .replaceAll("{เดือนย่อ}", `${THAI_MONTHS_SHORT[m - 1]}${be}`)
+    .replaceAll("{เดือน}", `${THAI_MONTHS[m - 1]} ${be}`)
+    .replaceAll("{ยอดรวมตัวอักษร}", thaiBahtText(sums.total))
+    .replaceAll("{ยอดรวม}", fmtBaht(sums.total))
+    .replaceAll("{งบทำการ}", s.coverBudget || "")
+    .replaceAll("{รายการบัญชี}", accounts.join(" และ"));
+  return `
+  <div class="print-page memo cover">
+    <div class="pf-header"><img src="data:image/png;base64,${PEA_HEADER_LOGO_BASE64}" alt="การไฟฟ้าส่วนภูมิภาค PROVINCIAL ELECTRICITY AUTHORITY" class="pf-header-logo"></div>
+    <table class="pf-meta-table">
+      <tr><td class="pf-meta-label">จาก</td><td>${escapeHtml(s.coverFrom)}</td><td class="pf-meta-label" style="width:60px;">ถึง</td><td>${escapeHtml(s.coverTo)}</td></tr>
+      <tr><td class="pf-meta-label">เลขที่</td><td></td><td class="pf-meta-label">วันที่</td><td>${printDateThai}</td></tr>
+      <tr><td class="pf-meta-label">เรื่อง</td><td colspan="3">${escapeHtml(s.coverSubject)}ประจำเดือน ${THAI_MONTHS[m - 1]} ${be}</td></tr>
+      <tr><td class="pf-meta-label">เรียน</td><td colspan="3">${escapeHtml(s.coverAddressee)}</td></tr>
+    </table>
+    <p class="memo-body">${escapeHtml(body)}</p>
+    <p class="memo-closing">จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ</p>
+    <div class="cover-signer">
+      <div class="pf-sign-space" style="height:16mm;"></div>
+      <div>${escapeHtml(wrapParen(s.signerName))}</div>
+      <div>${escapeHtml(s.signerTitle || "")}</div>
+    </div>
+    <div class="cover-approve">
+      <div>อนุมัติเงินจำนวน ${fmtBaht(sums.total)} บาท</div>
+      <div class="pf-sign-space" style="height:16mm;"></div>
+      <div>${escapeHtml(wrapParen(s.managerName))}</div>
+      <div>${escapeHtml(s.managerTitle || "")}</div>
+    </div>
+  </div>`;
+}
+// ชื่อในวงเล็บแบบหนังสือราชการ — ถ้าตั้งค่าใส่วงเล็บมาแล้วก็ไม่ใส่ซ้ำ
+function wrapParen(name) { const n = String(name || "").trim(); return !n ? "" : n.startsWith("(") ? n : `( ${n} )`; }
 document.getElementById("compCalBtn").onclick = () => openCompCalendarEditor(document.getElementById("compMonthInput").value || currentYyyyMm());
 document.getElementById("compGridBtn").onclick = () => openCompGridEditor(document.getElementById("compMonthInput").value || currentYyyyMm());
 
