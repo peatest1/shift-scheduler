@@ -1365,6 +1365,16 @@ function memoShortDate(yyyyMm, day) {
   const [y, m] = yyyyMm.split("-").map(Number);
   return `${day} ${THAI_MONTHS_SHORT[m - 1]} ${String(y + 543).slice(-2)}`;
 }
+// รวมวันที่เดือนเดียวกันให้สั้นลง เช่น "5,6 ธ.ค. 69" (คนละเดือนคั่นด้วย ", " เช่น "30 พ.ย. 69, 1,2 ธ.ค. 69") — list เรียงตามเวลาแล้ว
+function memoCompactDates(list) {
+  const groups = [];
+  list.forEach((e) => {
+    let g = groups[groups.length - 1];
+    if (!g || g.yyyyMm !== e.yyyyMm) { g = { yyyyMm: e.yyyyMm, days: [] }; groups.push(g); }
+    if (!g.days.includes(e.day)) g.days.push(e.day);
+  });
+  return groups.map((g) => `${g.days.join(",")} ${memoShortMonth(g.yyyyMm)}`).join(", ");
+}
 function memoShortMonth(yyyyMm) {
   const [y, m] = yyyyMm.split("-").map(Number);
   return `${THAI_MONTHS_SHORT[m - 1]} ${String(y + 543).slice(-2)}`;
@@ -1419,10 +1429,10 @@ function buildMemoTexts(selected, staffMap, tpl, issuerName) {
   entries.slice().sort((a, b) => memoEntrySortKey(a).localeCompare(memoEntrySortKey(b))).forEach((e) => {
     const key = nameOf(e.leaveStaffId, e.leaveName);
     if (!byPerson.has(key)) byPerson.set(key, []);
-    byPerson.get(key).push(memoShortDate(e.yyyyMm, e.day));
+    byPerson.get(key).push(e);
   });
-  const reasonList = "เนื่องจาก" + [...byPerson.entries()].map(([name, days]) =>
-    `${name} ขอลาเวรในช่วงวันที่ ${[...new Set(days)].join(", ")}`).join(" และ");
+  const reasonList = "เนื่องจาก" + [...byPerson.entries()].map(([name, list]) =>
+    `${name} ขอลาเวรในช่วงวันที่ ${memoCompactDates(list)}`).join(" และ");
   const subject = tpl.subjectTemplate.replace("{names}", names).replace("{monthFull}", monthFull);
   const body = tpl.bodyTemplate.replace("{monthShort}", monthShort).replace("{reasonList}", reasonList);
   return { subject, body };
