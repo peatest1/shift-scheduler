@@ -78,6 +78,8 @@ a{color:inherit;}
 .loading-hint{display:flex;align-items:center;justify-content:center;gap:10px;padding:36px 12px;color:var(--ink-soft,#6b6b6b);font-size:15px;}
 .spinner{width:18px;height:18px;border:3px solid var(--line,#ddd);border-top-color:var(--teal-700,#0f6a63);border-radius:50%;animation:spin .8s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
+.btn-spin{display:inline-block;width:15px;height:15px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:8px;}
+.btn.is-busy{opacity:.85;cursor:wait;}
 #calendarBox{transition:opacity .15s;}
 html{-webkit-tap-highlight-color:transparent;}
 .btn:active,.icon-btn:active,.tab-btn:active,.nav-item:active{opacity:.7;}
@@ -1957,6 +1959,7 @@ document.getElementById("forgotPwLink").onclick = async (e) => {
   if (email && !email.includes("@")) email = (await resolveLoginEmail(email)).email || "";
   if (!email) email = (prompt("กรอกอีเมลที่ใช้สมัครสมาชิก เพื่อรับลิงก์ตั้งรหัสผ่านใหม่") || "").trim();
   if (!email) return;
+  showMsg("กำลังส่งลิงก์ตั้งรหัสผ่านใหม่...");
   try {
     auth.languageCode = "th";
     await sendPasswordResetEmail(auth, email);
@@ -1966,6 +1969,22 @@ document.getElementById("forgotPwLink").onclick = async (e) => {
     showMsg(code.includes("invalid-email") ? "รูปแบบอีเมลไม่ถูกต้อง" : code.includes("too-many-requests") ? "ขอรีเซ็ตบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่" : "ส่งลิงก์ไม่สำเร็จ: " + friendlyError(err), true);
   }
 };
+
+// สถานะ "กำลังทำงาน" ของปุ่มเข้าสู่ระบบ/สมัครสมาชิก — ล็อกปุ่ม+ช่องกรอกไว้ กันกดซ้ำระหว่างรอเซิร์ฟเวอร์ (เน็ตมือถือช้า)
+function setAuthBusy(form, text) {
+  const btn = form.querySelector('button[type="submit"]');
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  const busy = !!text;
+  form.dataset.busy = busy ? "1" : "";
+  btn.disabled = busy;
+  btn.classList.toggle("is-busy", busy);
+  btn.innerHTML = busy ? `<span class="btn-spin"></span>${escapeHtml(text)}` : escapeHtml(btn.dataset.label);
+  form.querySelectorAll("input,select").forEach((el) => { el.readOnly = busy; if (el.tagName === "SELECT") el.disabled = busy; });
+  ["tabLoginBtn", "tabRegisterBtn"].forEach((id) => { const t = document.getElementById(id); if (t) t.disabled = busy; });
+}
+function clearAuthBusy() {
+  ["loginForm", "registerForm"].forEach((id) => { const f = document.getElementById(id); if (f && f.dataset.busy) setAuthBusy(f, null); });
+}
 
 // ระหว่างสมัครสมาชิก ยังไม่ให้ auth guard ทำงาน (เพราะเอกสาร users ยังเขียนไม่เสร็จ จะโดน signOut)
 let registrationInProgress = false;
@@ -1996,21 +2015,28 @@ async function saveMyLoginId(user, empId) {
 }
 
 loginForm.addEventListener("submit", async (e) => {
-  e.preventDefault(); clearMsg();
+  e.preventDefault();
+  if (loginForm.dataset.busy) return; // กำลังเข้าสู่ระบบอยู่ — ไม่รับกดซ้ำ
+  clearMsg();
+  setAuthBusy(loginForm, "กำลังเข้าสู่ระบบ...");
   const input = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
   const isEmpId = !input.includes("@");
   const { email } = await resolveLoginEmail(input);
   if (!email) {
+    setAuthBusy(loginForm, null);
     showMsg("ไม่พบรหัสพนักงานนี้ — ถ้าสมัครสมาชิกไว้แล้ว ให้เข้าสู่ระบบด้วยอีเมลครั้งหนึ่งก่อน ครั้งต่อไปจะใช้รหัสพนักงานได้", true);
     return;
   }
   try { await signInWithEmailAndPassword(auth, email, password); }
-  catch (err) { showMsg(isEmpId ? "เข้าสู่ระบบไม่สำเร็จ: รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง" : "เข้าสู่ระบบไม่สำเร็จ: อีเมลหรือรหัสผ่านไม่ถูกต้อง", true); }
+  catch (err) { setAuthBusy(loginForm, null); showMsg(isEmpId ? "เข้าสู่ระบบไม่สำเร็จ: รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง" : "เข้าสู่ระบบไม่สำเร็จ: อีเมลหรือรหัสผ่านไม่ถูกต้อง", true); }
 });
 
 registerForm.addEventListener("submit", async (e) => {
-  e.preventDefault(); clearMsg();
+  e.preventDefault();
+  if (registerForm.dataset.busy) return; // กำลังสมัครอยู่ — ไม่รับกดซ้ำ (เดิมกดซ้ำแล้วขึ้น "อีเมลนี้ถูกใช้งานแล้ว")
+  clearMsg();
+  setAuthBusy(registerForm, "กำลังสมัครสมาชิก...");
   const empId = document.getElementById("regEmpId").value.trim();
   const email = document.getElementById("regEmail").value.trim();
   const password = document.getElementById("regPassword").value;
@@ -2025,6 +2051,7 @@ registerForm.addEventListener("submit", async (e) => {
       await setDoc(doc(db, "users", reqCred.user.uid), { role: "pending", requestedRole: regRole, empId: empId || null, email, createdAt: Date.now() });
       await signOut(auth);
       registrationInProgress = false;
+      setAuthBusy(registerForm, null);
       tabLoginBtn.onclick();
       showMsg(`ส่งคำขอสมัครเป็น "${regRole === "admin" ? "แอดมิน" : "ผู้ดูแลค่าตอบแทน"}" แล้ว — รอแอดมินอนุมัติ แล้วเข้าสู่ระบบด้วยอีเมลนี้ได้เลย`);
       return;
@@ -2033,6 +2060,7 @@ registerForm.addEventListener("submit", async (e) => {
       showMsg("สมัครไม่สำเร็จ: " + friendlyError(err), true);
     }
     registrationInProgress = false;
+    setAuthBusy(registerForm, null);
     await handleAuthUser(auth.currentUser);
     return;
   }
@@ -2048,6 +2076,7 @@ registerForm.addEventListener("submit", async (e) => {
     else if (staffDoc.data().linkedUid) problem = "รหัสพนักงานนี้ถูกใช้สมัครสมาชิกไปแล้ว";
     if (problem) {
       await deleteUser(cred.user).catch(() => signOut(auth));
+      setAuthBusy(registerForm, null);
       showMsg(problem, true);
     } else {
       await setDoc(doc(db, "users", cred.user.uid), { role: "staff", empId, email, createdAt: Date.now() });
@@ -2056,10 +2085,13 @@ registerForm.addEventListener("submit", async (e) => {
     }
   } catch (err) {
     if (cred) await deleteUser(cred.user).catch(() => signOut(auth));
+    setAuthBusy(registerForm, null);
     showMsg("สมัครไม่สำเร็จ: " + friendlyError(err), true);
   }
   registrationInProgress = false;
+  if (registerForm.dataset.busy) setAuthBusy(registerForm, "กำลังเข้าสู่ระบบ...");
   await handleAuthUser(auth.currentUser);
+  clearAuthBusy();
 });
 
 document.getElementById("logoutBtn").onclick = () => signOut(auth);
@@ -2758,6 +2790,7 @@ async function handleAuthUser(user) {
   clearCache();
   closeMobileSidebar(); // ออกจากระบบจากเมนูข้างบนมือถือ → ปิดเมนูไว้ ไม่ให้ค้างบังปุ่มหลังล็อกอินใหม่
   if (!user) {
+    clearAuthBusy();
     const authEl = document.getElementById("authScreen");
     const wasHidden = authEl.classList.contains("hidden");
     authEl.classList.remove("hidden");
@@ -2780,6 +2813,7 @@ async function handleAuthUser(user) {
   currentUid = user.uid;
   if (userDoc.data().empId) saveMyLoginId(user, userDoc.data().empId); // ทำเบื้องหลัง ไม่ต้องรอ
 
+  clearAuthBusy();
   document.getElementById("authScreen").classList.add("hidden");
   document.getElementById("appScreen").classList.remove("hidden");
 
