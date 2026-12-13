@@ -647,7 +647,8 @@ body.printing-form #printFormArea{display:block;}
   html.app-mode #topShield{display:block;position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top),12px);background-color:#0B3D39;z-index:2147483000;}
   /* ขอบล่างของจอที่อยู่นอกพื้นที่แอป (iOS เว้นไว้) ให้สีเดียวกับพื้นหลังหน้าที่เปิดอยู่ จะได้ไม่เห็นเป็นแถบต่างสี */
   html.app-mode.in-app,html.app-mode.in-app body{background:var(--paper);}
-  html.app-mode .auth-wrap{background:radial-gradient(circle at 30% 20%,#0F5C55 0%,#0B3D39 60%);}
+  /* ขอบบน-ล่างเป็นสี #0B3D39 เท่ากับแถบด้านบน จะได้ต่อกันเนียน ไม่เห็นเป็นเส้น (แสงสว่างอยู่กลางจอแทน) */
+  html.app-mode .auth-wrap{background:radial-gradient(ellipse 120% 70% at 50% 45%,#0F5C55 0%,#0B3D39 70%);}
   /* จัดกึ่งกลางแบบ margin:auto — ถ้าการ์ดสูงกว่าจอ ยังเลื่อนขึ้นไปเห็นส่วนบนได้ (align-items:center จะตัดส่วนบนทิ้ง) */
   html.app-mode .auth-wrap{align-items:flex-start;}
   html.app-mode .auth-wrap>.auth-card{margin-top:auto;margin-bottom:auto;}
