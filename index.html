@@ -148,7 +148,7 @@ html{-webkit-tap-highlight-color:transparent;}
 .who{font-size:12px;color:#B9C7C3;margin-bottom:10px;}
 .main{flex:1;padding:32px 36px;width:100%;}
 /* แตะปุ่ม/เมนูแล้วตอบสนองทันที (ไม่รอเช็กดับเบิลแทป) */
-button,a,.nav-item,.group-tab,.tab-btn,summary,label,input,select{touch-action:manipulation;}
+button,a,.nav-item,.group-tab,.tab-btn,.collapse-head,label,input,select{touch-action:manipulation;}
 .view{display:none;}
 .view.active{display:block;}
 .page-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
@@ -340,8 +340,13 @@ table.calt-list{width:100%;border-collapse:collapse;table-layout:fixed;}
 .orig-pill.locked{background:#E1F0E7;color:var(--ok);}
 .sched-options{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start;}
 .opt-panel{padding:0;margin-bottom:16px;}
-.opt-panel summary{cursor:pointer;padding:12px 18px;font-weight:600;font-size:14px;color:var(--teal-900);list-style-position:inside;}
-.opt-panel[open] summary{border-bottom:1px solid var(--line);}
+/* กล่องพับเปิด/ปิด (แทน <details> — บน iOS การกาง <details> ในกล่องที่เลื่อนได้ทำให้จอค้าง/เลื่อนไม่ได้) */
+.collapse:not(.open)>:not(.collapse-head){display:none !important;}
+.collapse-head{cursor:pointer;-webkit-user-select:none;user-select:none;}
+.collapse-head::before{content:"▸";display:inline-block;width:1.1em;transition:transform .15s ease;}
+.collapse.open>.collapse-head::before{transform:rotate(90deg);}
+.opt-panel>.collapse-head{padding:12px 18px;font-weight:600;font-size:14px;color:var(--teal-900);}
+.opt-panel.open>.collapse-head{border-bottom:1px solid var(--line);}
 .opt-body{padding:14px 18px 16px;}
 .opt-body .field{margin-bottom:10px;}
 .opt-sub{display:block;font-size:12.5px;color:var(--ink-soft);margin:4px 0 6px;}
@@ -548,7 +553,7 @@ body.printing-form #printFormArea{display:block;}
   .status-pill{font-size:14px;}
   .modal-box{padding:18px;}
   .modal-box h3{font-size:19px;}
-  .opt-panel summary{font-size:17px;padding:14px 16px;}
+  .opt-panel>.collapse-head{font-size:17px;padding:14px 16px;}
   .opt-body{padding:14px 16px 16px;}
   .cal-mode-banner{font-size:14.5px;}
   /* ===== จัดระเบียบหน้าตาแบบแอปบนมือถือ ===== */
@@ -808,10 +813,10 @@ setTimeout(function () { var t = document.getElementById("splashText"); var sp =
       <p class="cal-print-title" id="calPrintTitle"></p>
       <div class="panel scroll-x cal-panel"><div id="calendarBox" class="empty-hint">เลือกเดือนเพื่อดูปฏิทินเวร</div></div>
 
-      <details class="panel opt-panel no-print" id="swapHistoryPanel">
-        <summary>📜 ประวัติการแลกเวร <span class="opt-count">(อนุมัติแล้ว เรียงล่าสุดก่อน — สมาชิกทุกคนเห็นเหมือนกัน)</span></summary>
+      <div class="panel opt-panel collapse no-print" id="swapHistoryPanel">
+        <div class="collapse-head" role="button" tabindex="0" aria-expanded="false">📜 ประวัติการแลกเวร <span class="opt-count">(เฉพาะเดือนที่เลือกในปฏิทิน · อนุมัติแล้ว เรียงล่าสุดก่อน)</span></div>
         <div class="opt-body"><div id="swapHistoryBox" class="empty-hint">กำลังโหลด...</div></div>
-      </details>
+      </div>
     </section>
 
     <section class="view" id="view-settings">
@@ -833,9 +838,9 @@ setTimeout(function () { var t = document.getElementById("splashText"); var sp =
           <div class="field" style="flex:1;margin:0;"><select id="festivalPreviewSel"></select></div>
           <button class="btn btn-ghost" id="festivalPreviewBtn" type="button" style="width:auto;white-space:nowrap;">▶ ดูตัวอย่าง</button>
         </div>
-        <details style="margin-top:10px;"><summary class="hint" style="cursor:pointer;">ดูช่วงวันที่ของแต่ละเทศกาล</summary>
+        <div class="collapse collapse-mini" style="margin-top:10px;"><div class="collapse-head hint" role="button" tabindex="0" aria-expanded="false" style="cursor:pointer;">ดูช่วงวันที่ของแต่ละเทศกาล</div>
           <div class="hint" style="margin-top:6px;line-height:1.7;">คริสต์มาส 20–26 ธ.ค. · ปีใหม่ 27 ธ.ค.–3 ม.ค. · ตรุษจีน 3 วันก่อน–4 วันหลังวันตรุษจีน · วาเลนไทน์ 10–14 ก.พ. · สงกรานต์ 10–16 เม.ย. · ฮาโลวีน 25–31 ต.ค. · ลอยกระทง 2 วันก่อน–วันลอยกระทง</div>
-        </details>
+        </div>
       </div>
     </section>
 
@@ -870,8 +875,8 @@ setTimeout(function () { var t = document.getElementById("splashText"); var sp =
         </div>
       </div>
 
-      <details class="panel opt-panel comp-admin-only" id="compSettingsPanel">
-        <summary>📝 ตั้งค่าแบบฟอร์มพิมพ์ ค่าตอบแทน</summary>
+      <div class="panel opt-panel collapse comp-admin-only" id="compSettingsPanel">
+        <div class="collapse-head" role="button" tabindex="0" aria-expanded="false">📝 ตั้งค่าแบบฟอร์มพิมพ์ ค่าตอบแทน</div>
         <div class="opt-body">
           <div class="row-flex">
             <div class="field grow"><label>จาก</label><input type="text" id="cfFrom"></div>
@@ -909,7 +914,7 @@ setTimeout(function () { var t = document.getElementById("splashText"); var sp =
           <p class="hint" style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;">ผู้ลงนาม (ผู้ขออนุมัติ) และผู้อนุมัติ ใช้ชื่อ-ตำแหน่งเดียวกับที่ตั้งไว้ด้านบน</p>
           <button class="btn btn-primary btn-small" id="saveCompSettingsBtn" style="width:auto;">บันทึกการตั้งค่าแบบฟอร์ม</button>
         </div>
-      </details>
+      </div>
 
       <div class="panel scroll-x"><div id="compBox" class="empty-hint">กำลังโหลด...</div></div>
     </section>
@@ -974,8 +979,8 @@ setTimeout(function () { var t = document.getElementById("splashText"); var sp =
 
       <!-- ตัวเลือกที่ใช้ไม่บ่อย: พับเก็บไว้ -->
       <div class="sched-options no-print">
-        <details class="panel opt-panel" id="randomOptionsPanel">
-          <summary>⚙️ ตัวเลือกการสุ่ม <span class="opt-count" id="randomOptsCount"></span></summary>
+        <div class="panel opt-panel collapse" id="randomOptionsPanel">
+          <div class="collapse-head" role="button" tabindex="0" aria-expanded="false">⚙️ ตัวเลือกการสุ่ม <span class="opt-count" id="randomOptsCount"></span></div>
           <div class="opt-body">
             <div class="field"><label>ให้ใครได้เวรแรก (วันที่ 1 ช่วง1)</label><select id="startStaffSelect"></select></div>
             <label class="opt-sub">เว้นคนเฉพาะวัน — ใส่วันที่ก่อน ระบบจะแสดงเฉพาะคนที่ "ถึงคิวอยู่เวร" ในวันนั้นจริงๆ ให้เลือกเว้น (คนที่ไม่ได้อยู่เวรวันนั้นจะไม่มีให้เลือก เพราะเว้นไปก็ไม่มีผล) แล้วระบบจะข้ามไปคนถัดไปและหมุนต่อปกติ</label>
@@ -986,10 +991,10 @@ setTimeout(function () { var t = document.getElementById("splashText"); var sp =
             </div>
             <div id="skipRulesList"></div>
           </div>
-        </details>
+        </div>
 
-        <details class="panel opt-panel hidden" id="dispatchSettingsPanel">
-          <summary>📝 ตั้งค่าแบบฟอร์มพิมพ์ พนักงานสั่งการ</summary>
+        <div class="panel opt-panel collapse hidden" id="dispatchSettingsPanel">
+          <div class="collapse-head" role="button" tabindex="0" aria-expanded="false">📝 ตั้งค่าแบบฟอร์มพิมพ์ พนักงานสั่งการ</div>
           <div class="opt-body">
             <div class="row-flex">
               <div class="field grow"><label>จาก</label><input type="text" id="dfFrom"></div>
@@ -1013,10 +1018,10 @@ setTimeout(function () { var t = document.getElementById("splashText"); var sp =
             </div>
             <button class="btn btn-primary btn-small" id="saveDispatchSettingsBtn" style="width:auto;">บันทึกการตั้งค่าแบบฟอร์ม</button>
           </div>
-        </details>
+        </div>
 
-        <details class="panel opt-panel hidden" id="inspectorSettingsPanel">
-          <summary>📝 ตั้งค่าแบบฟอร์มพิมพ์ ผู้ตรวจเวร</summary>
+        <div class="panel opt-panel collapse hidden" id="inspectorSettingsPanel">
+          <div class="collapse-head" role="button" tabindex="0" aria-expanded="false">📝 ตั้งค่าแบบฟอร์มพิมพ์ ผู้ตรวจเวร</div>
           <div class="opt-body">
             <div class="row-flex">
               <div class="field grow"><label>จาก</label><input type="text" id="ifFrom"></div>
@@ -1039,10 +1044,10 @@ setTimeout(function () { var t = document.getElementById("splashText"); var sp =
             </div>
             <button class="btn btn-primary btn-small" id="saveInspectorSettingsBtn" style="width:auto;">บันทึกการตั้งค่าแบบฟอร์ม</button>
           </div>
-        </details>
+        </div>
 
-        <details class="panel opt-panel" id="printSettingsPanel">
-          <summary>📝 ตั้งค่าแบบฟอร์มพิมพ์ (จาก/ถึง/ผู้ลงนาม)</summary>
+        <div class="panel opt-panel collapse" id="printSettingsPanel">
+          <div class="collapse-head" role="button" tabindex="0" aria-expanded="false">📝 ตั้งค่าแบบฟอร์มพิมพ์ (จาก/ถึง/ผู้ลงนาม)</div>
           <div class="opt-body">
             <div class="row-flex">
               <div class="field grow"><label>จาก</label><input type="text" id="pfOrgFrom"></div>
@@ -1071,7 +1076,7 @@ setTimeout(function () { var t = document.getElementById("splashText"); var sp =
             </div>
             <button class="btn btn-primary btn-small" id="savePrintSettingsBtn" style="width:auto;">บันทึกการตั้งค่าแบบฟอร์ม</button>
           </div>
-        </details>
+        </div>
       </div>
 
       <div class="panel" id="scheduleGridPanel">
@@ -1112,8 +1117,8 @@ setTimeout(function () { var t = document.getElementById("splashText"); var sp =
     <section class="view" id="view-swap">
       <div class="page-head"><div><h2>แลกเวร</h2><p>ส่งคำขอ → เพื่อนตอบรับ → แอดมินอนุมัติ → ตารางเวรและปฏิทินเวรอัปเดตให้อัตโนมัติ</p></div></div>
 
-      <details class="panel opt-panel admin-only" id="memoSettingsPanel">
-        <summary>📝 ตั้งค่าหนังสือขออนุมัติลาเวร/แทนเวร (Standby)</summary>
+      <div class="panel opt-panel collapse admin-only" id="memoSettingsPanel">
+        <div class="collapse-head" role="button" tabindex="0" aria-expanded="false">📝 ตั้งค่าหนังสือขออนุมัติลาเวร/แทนเวร (Standby)</div>
         <div class="opt-body">
           <div class="row-flex">
             <div class="field grow"><label>จาก (ค่าเริ่มต้น ถ้าผู้ออกหนังสือไม่มีตำแหน่ง/แผนกในระบบ — ปกติระบบจะใส่ตำแหน่ง+แผนกของผู้ออกหนังสือให้อัตโนมัติ)</label><input type="text" id="mfFrom"></div>
@@ -1136,7 +1141,7 @@ setTimeout(function () { var t = document.getElementById("splashText"); var sp =
           <p class="auth-sub">ชื่อ-ตำแหน่งผู้อนุมัติ (มุมขวาล่าง) ใช้ร่วมกับแบบฟอร์มอื่น ตั้งได้ที่ "ตั้งค่าแบบฟอร์มพิมพ์ (จาก/ถึง/ผู้ลงนาม)" ในหน้าจัดตารางเวร · ตำแหน่ง/แผนกที่โชว์ใต้ชื่อแต่ละคนในหนังสือ และใช้คำนวณ "จาก"/เบอร์โทรท้ายฟอร์ม มาจากช่อง "ตำแหน่ง"/"แผนก" ของพนักงานแต่ละคนในหน้าจัดการพนักงาน</p>
           <button class="btn btn-primary btn-small" id="saveMemoSettingsBtn" style="width:auto;">บันทึกการตั้งค่าหนังสือ</button>
         </div>
-      </details>
+      </div>
 
       <div class="panel no-print">
         <button class="btn btn-primary" id="openMemoBtn" style="width:auto;">📄 ออกหนังสือขออนุมัติลาเวร/แทนเวร</button>
@@ -2201,7 +2206,7 @@ function switchView(name) {
 }
 function renderViewContent(name) {
   if (currentViewName !== name) return; // ผู้ใช้กดไปเมนูอื่นแล้วก่อนเริ่มโหลด — ข้ามไป ไม่ต้องทำงานเปล่า
-  if (name === "calendar") { renderCalendar(); renderSwapHistory(); }
+  if (name === "calendar") { renderCalendar(); if (document.getElementById("swapHistoryPanel").classList.contains("open")) renderSwapHistory(); }
   if (name === "holidays") renderHolidayList();
   if (name === "myschedule") renderMySchedule();
   if (name === "swap") {
@@ -3211,7 +3216,7 @@ async function renderStaffList() {
   // พนักงานที่ถูกลบไปแล้ว (ลบแบบซ่อน) — ยังเก็บไว้เพื่อให้ชื่อแสดงถูกต้องในตารางเวร/ประวัติเก่า แต่ไม่ใช้เป็นตัวเลือกใหม่แล้ว
   // แสดงแยกส่วนไว้ท้ายสุด พร้อมปุ่ม "กู้คืน" และ "ลบถาวร" (กรณีลบผิดคน/อยากลบจริงๆ)
   if (deletedList.length) {
-    html += `<details style="margin-top:14px;"><summary style="cursor:pointer;color:var(--muted);">พนักงานที่ลบแล้ว (${deletedList.length} คน)</summary>
+    html += `<div class="collapse collapse-mini" style="margin-top:14px;"><div class="collapse-head" role="button" tabindex="0" aria-expanded="false" style="cursor:pointer;color:var(--muted);">พนักงานที่ลบแล้ว (${deletedList.length} คน)</div>
       <div style="margin-top:8px;">` +
       deletedList.map((s) => `<div class="row-flex" data-deleted-row data-id="${s.id}" style="align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);color:var(--muted);">
         <span style="text-decoration:line-through;">${escapeHtml(s.name)}${s.empId ? " · " + escapeHtml(String(s.empId)) : ""}</span>
@@ -3220,7 +3225,7 @@ async function renderStaffList() {
           <button class="mini-btn mini-danger" data-act="purge" data-id="${s.id}">ลบถาวร</button>
         </span>
       </div>`).join("") +
-      `</div></details>`;
+      `</div></div>`;
   }
   box.innerHTML = html;
   box.querySelectorAll(".nickname-input").forEach((inp) => {
@@ -3751,7 +3756,10 @@ async function renderScheduleGrid() {
 // 13) ตารางเวรของฉัน (พนักงาน)
 // ==========================================================================
 document.getElementById("myScheduleMonthInput").onchange = renderMySchedule;
-document.getElementById("calendarMonthInput").onchange = renderCalendar;
+document.getElementById("calendarMonthInput").onchange = () => {
+  renderCalendar();
+  if (document.getElementById("swapHistoryPanel").classList.contains("open")) renderSwapHistory();
+};
 document.getElementById("compMonthInput").onchange = renderComp;
 document.getElementById("printCalendarBtn").onclick = async () => {
   if (calUseListView()) {
@@ -5899,9 +5907,13 @@ async function renderSwapHistory() {
   let list;
   try {
     const snap = await getDocs(query(collection(db, "swapRequests"), where("status", "==", "approved")));
-    list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.decidedAt || 0) - (a.decidedAt || 0));
+    // แสดงเฉพาะรายการของเดือนที่เลือกในปฏิทิน (เวรของฝ่ายใดฝ่ายหนึ่งอยู่ในเดือนนั้น) — ไม่ต้องไล่ย้อนหลังหลายเดือน
+    const ym = document.getElementById("calendarMonthInput").value || currentYyyyMm();
+    list = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+      .filter((r) => (r.from && r.from.yyyyMm === ym) || (r.type === "swap" && r.to && r.to.yyyyMm === ym))
+      .sort((a, b) => (b.decidedAt || 0) - (a.decidedAt || 0));
   } catch (e) { box.innerHTML = "โหลดประวัติไม่สำเร็จ: " + escapeHtml(friendlyError(e)); return; }
-  if (!list.length) { box.className = "empty-hint"; box.innerHTML = "ยังไม่มีการแลกเวรที่อนุมัติแล้ว"; return; }
+  if (!list.length) { box.className = "empty-hint"; box.innerHTML = "เดือนนี้ยังไม่มีการแลกเวรที่อนุมัติแล้ว"; return; }
   box.className = "";
   if (isMobileView()) {
     box.innerHTML = list.slice(0, 300).map((r) => `<div class="m-card">
@@ -6003,6 +6015,23 @@ async function linkAdminToStaff(staffId) {
     alert("ผูกบัญชีไม่สำเร็จ: " + friendlyError(e) + (String(e.code || "").includes("permission") ? "\nกฎความปลอดภัยของ Firestore อาจไม่อนุญาตให้แก้ข้อมูลผู้ใช้ — ให้เพิ่มช่อง empId ในเอกสาร users ของคุณผ่าน Firebase Console แทน" : ""));
   }
 }
+
+// กล่องพับเปิด/ปิด — กดหัวข้อเพื่อกาง/พับ (ประวัติแลกเวรจะโหลดตอนกางเท่านั้น)
+function toggleCollapse(head) {
+  const box = head.parentElement;
+  const open = box.classList.toggle("open");
+  head.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open && box.id === "swapHistoryPanel") renderSwapHistory();
+}
+document.addEventListener("click", (e) => {
+  const head = e.target.closest(".collapse-head");
+  if (head && head.parentElement && head.parentElement.classList.contains("collapse")) toggleCollapse(head);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const head = e.target.closest && e.target.closest(".collapse-head");
+  if (head) { e.preventDefault(); toggleCollapse(head); }
+});
 
 // ล็อกไม่ให้ซูมด้วยสองนิ้ว/แตะสองครั้งบนมือถือ (iOS Safari ไม่สนใจ user-scalable=no จึงดักท่าทางซูมเอง) — เดสก์ท็อปไม่กระทบ
 (function lockMobileZoom() {
