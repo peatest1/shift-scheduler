@@ -345,6 +345,10 @@ table.calt-list{width:100%;border-collapse:collapse;table-layout:fixed;}
 .collapse-head{cursor:pointer;-webkit-user-select:none;user-select:none;}
 .collapse-head::before{content:"▸";display:inline-block;width:1.1em;transition:transform .15s ease;}
 .collapse.open>.collapse-head::before{transform:rotate(90deg);}
+/* ปุ่มหน้า "ค่าตอบแทน" กว้างเท่ากัน */
+.comp-acts{display:flex;gap:10px;flex:1 1 100%;flex-wrap:wrap;}
+.comp-act{flex:1 1 0;min-width:0;width:auto;min-height:38px;justify-content:center;text-align:center;white-space:nowrap;margin:0;}
+@media (max-width:860px){.comp-act{flex:1 1 100%;width:100%;white-space:normal;}}
 .opt-panel>.collapse-head{padding:12px 18px;font-weight:600;font-size:14px;color:var(--teal-900);}
 .opt-panel.open>.collapse-head{border-bottom:1px solid var(--line);}
 .opt-body{padding:14px 18px 16px;}
@@ -814,7 +818,7 @@ setTimeout(function () { var t = document.getElementById("splashText"); var sp =
       <div class="panel scroll-x cal-panel"><div id="calendarBox" class="empty-hint">เลือกเดือนเพื่อดูปฏิทินเวร</div></div>
 
       <div class="panel opt-panel collapse no-print" id="swapHistoryPanel">
-        <div class="collapse-head" role="button" tabindex="0" aria-expanded="false">📜 ประวัติการแลกเวร <span class="opt-count">(เฉพาะเดือนที่เลือกในปฏิทิน · อนุมัติแล้ว เรียงล่าสุดก่อน)</span></div>
+        <div class="collapse-head" role="button" tabindex="0" aria-expanded="false">📜 ประวัติการแลกเวร <span class="opt-count">(เฉพาะเดือนนี้)</span></div>
         <div class="opt-body"><div id="swapHistoryBox" class="empty-hint">กำลังโหลด...</div></div>
       </div>
     </section>
@@ -869,9 +873,11 @@ setTimeout(function () { var t = document.getElementById("splashText"); var sp =
       <div class="panel no-print">
         <div class="row-flex" style="align-items:flex-end;">
           <div class="field" style="max-width:200px;margin-bottom:0;"><label>เดือน</label><input type="month" id="compMonthInput"></div>
-          <button class="btn btn-primary comp-admin-only" id="compCalBtn" style="height:38px;width:auto;">🗓️ ปฏิทินสรุปค่าตอบแทน (สลับชื่อได้)</button>
-          <button class="btn btn-ghost comp-admin-only" id="compGridBtn" style="height:38px;">📋 แก้วันอยู่เวร (ตารางรวมทุกคน)</button>
-          <button class="btn btn-ghost comp-admin-only" id="printCompBtn" style="height:38px;">🖨️ พิมพ์แบบฟอร์มเบิกค่าตอบแทน (พร้อมใบปะหน้า)</button>
+          <div class="comp-acts">
+          <button class="btn btn-primary comp-admin-only comp-act" id="compCalBtn">🗓️ ปฏิทินสรุปค่าตอบแทน (สลับชื่อได้)</button>
+          <button class="btn btn-ghost comp-admin-only comp-act" id="compGridBtn">📋 แก้วันอยู่เวร (ตารางรวมทุกคน)</button>
+          <button class="btn btn-ghost comp-admin-only comp-act" id="printCompBtn">🖨️ พิมพ์แบบฟอร์มเบิกค่าตอบแทน</button>
+          </div>
         </div>
       </div>
 
